@@ -570,7 +570,7 @@
   .ct-h { font-family: var(--ff-ui); font-weight: 700; font-size: clamp(1.55rem,5.2cqi,2.3rem); letter-spacing: -.03em; line-height: 1.03; color: #111; margin: 0; }
   .ct-avail { display: inline-flex; align-items: center; gap: 9px; margin: 18px 0 0; font-family: var(--ff-ui); font-weight: 700; font-size: .92rem; color: #262626; }
   .ct-avail .dot { width: 9px; height: 9px; border-radius: 50%; background: #5fae4e; box-shadow: 0 0 0 3px rgba(95,174,78,.22); flex: none; }
-  .ct-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 24px 0 0; }
+  .ct-opts { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 24px 0 0; }
   .ct-opt { display: flex; flex-direction: column; border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.14); background: #fff; padding: 15px 16px 17px; }
   .ct-opt h3 { font-family: var(--ff-ui); font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; color: #111; margin: 0 0 6px; text-transform: none; }
   .ct-opt p { flex: 1; font-family: var(--ff-ui); font-size: .92rem; line-height: 1.5; color: #4a4a4a; margin: 0; }
@@ -604,6 +604,35 @@
   .boot-prog > i { display: block; height: 100%; width: 0; background-image: repeating-linear-gradient(45deg, #111 0 3px, #808080 3px 6px); animation: bootFill .9s steps(18) forwards; }
   @keyframes bootFill { to { width: 100%; } }
   @media (prefers-reduced-motion: reduce){ #boot { display: none; } }
+  /* Book a Collaboration Day — popup form */
+  .bk-form { margin-top: 4px; }
+  .bk-form fieldset { border: 1px solid #141414; margin: 0 0 16px; padding: 8px 14px 11px; }
+  .bk-form legend { font-family: var(--ff-ui); font-weight: 700; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: #777; padding: 0 6px; }
+  .bk-opt { display: flex; align-items: center; gap: 9px; font-family: var(--ff-ui); font-size: .95rem; color: #1f1f1f; padding: 5px 2px; cursor: pointer; }
+  .bk-opt input { width: 16px; height: 16px; accent-color: #a9791a; margin: 0; flex: 0 0 auto; }
+  .bk-field { display: flex; flex-direction: column; gap: 5px; margin: 0 0 14px; }
+  .bk-field label { font-family: var(--ff-ui); font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #808080; }
+  .bk-field input, .bk-field textarea { font-family: var(--ff-ui); font-size: .95rem; color: #141414; background: #fff; border: 1px solid #141414; padding: 9px 11px; width: 100%; }
+  .bk-field textarea { resize: vertical; min-height: 62px; }
+  .bk-field input:focus, .bk-field textarea:focus { outline: none; border-color: #141414; box-shadow: 2px 2px 0 var(--gold); }
+  .bk-form .ct-btn { margin-top: 4px; cursor: pointer; }
+  .bk-note { font-family: var(--ff-ui); font-size: .76rem; color: #8a8a8a; margin: 11px 0 0; }
+  .bk-dates-row { display: flex; gap: 8px; align-items: stretch; }
+  .bk-date-input { flex: 1; min-width: 0; font-family: var(--ff-ui); font-size: .95rem; color: #141414; background: #fff; border: 1px solid #141414; padding: 8px 10px; }
+  .bk-date-input:focus { outline: none; box-shadow: 2px 2px 0 var(--gold); }
+  .bk-add { font-family: var(--ff-ui); font-weight: 700; font-size: .88rem; color: #fff; background: #141414; border: 1px solid #000; padding: 0 15px; cursor: pointer; white-space: nowrap; }
+  .bk-add:hover { background: #000; box-shadow: 2px 2px 0 var(--gold); }
+  .bk-days { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+  .bk-days:empty { margin-top: 0; }
+  .bk-day { display: inline-flex; align-items: center; gap: 8px; font-family: var(--ff-ui); font-size: .9rem; color: #141414; background: #f2e8d2; border: 1px solid #141414; padding: 4px 5px 4px 11px; }
+  .bk-day-x { font-family: var(--ff-ui); font-size: 1rem; line-height: 1; color: #141414; background: #fff; border: 1px solid #141414; width: 19px; height: 19px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .bk-day-x:hover { background: #141414; color: #fff; }
+  .bk-hint { font-family: var(--ff-ui); font-size: .76rem; color: #8a8a8a; margin: 10px 0 0; }
+  .bk-result { font-family: var(--ff-ui); font-size: .98rem; line-height: 1.55; color: #1f1f1f; }
+  .bk-result strong { font-weight: 700; font-size: 1.06rem; }
+  .ct-ico { width: 44px; height: 44px; display: block; margin: 0 0 13px; }
+  .bk-back { font-family: var(--ff-ui); font-size: .82rem; font-weight: 600; color: #6a6a6a; background: none; border: 0; padding: 0; margin: 0 0 16px; cursor: pointer; display: inline-block; }
+  .bk-back:hover { color: #141414; }
 </style>
 
 <div id="boot" aria-hidden="true">
@@ -637,12 +666,12 @@
     <div class="svc" aria-label="Services">
       <h2 class="svc-title">Some of the work I do</h2>
       <details>
-        <summary><span class="num">01</span><span class="nm">Brand Identity</span><span class="sign" aria-hidden="true"></span></summary>
-        <p class="exp">A brand with a real point of view, not just a logo. I'll craft the mark, type, color and the system that holds it all together, so you show up bold and unmistakably you, everywhere.</p>
+        <summary><span class="num">01</span><span class="nm">UX Design</span><span class="sign" aria-hidden="true"></span></summary>
+        <p class="exp">My happy place. I bring clarity to complex problems, turning tangled products into bold, user-first experiences, from research and flows to wireframes and prototypes people actually get.</p>
       </details>
       <details>
-        <summary><span class="num">02</span><span class="nm">UX Design</span><span class="sign" aria-hidden="true"></span></summary>
-        <p class="exp">My happy place. I bring clarity to complex problems, turning tangled products into bold, user-first experiences, from research and flows to wireframes and prototypes people actually get.</p>
+        <summary><span class="num">02</span><span class="nm">App Design and Build</span><span class="sign" aria-hidden="true"></span></summary>
+        <p class="exp">Mobile products from first idea to the App Store and Google Play. I've designed, built and launched my own app on iOS and Android, so I know the whole path and I'll take yours the same distance.</p>
       </details>
       <details>
         <summary><span class="num">03</span><span class="nm">Web Design</span><span class="sign" aria-hidden="true"></span></summary>
@@ -662,6 +691,7 @@
       <h2>Let's bring your <em>bold vision</em> to life.</h2>
       <div class="ctarow">
         <a class="btn primary" href="https://calendly.com/janet-gonzales/meet-with-janet" target="_blank" rel="noopener">Book a call</a>
+        <button type="button" class="btn" data-open-book>Book a Collaboration Day</button>
       </div>
       <div class="socials">
         <a href="https://www.instagram.com/janet.ux" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40Zm-12-100a12,12,0,1,1-12-12A12,12,0,0,1,204,76Z"/></svg></a>
@@ -1297,11 +1327,33 @@
         + '<h2 class="ct-h">Let’s talk</h2>'
         + '<p class="rd-sum" style="margin:.7rem 0 0">Got something complex that needs to feel simple? I’d love to hear about it.</p>'
         + '<div class="ct-opts">'
-        + '<div class="ct-opt"><h3>Let’s chat in person</h3><p>I split my time between San Francisco, Portland and Austin. If you’re nearby, let’s grab a coffee.</p><a class="ct-btn" href="mailto:janet@gonzales.com">Email me</a></div>'
-        + '<div class="ct-opt"><h3>Let’s chat online</h3><p>Anywhere else in the world, a video call works just as well, pick a time that suits you.</p><a class="ct-btn" href="https://calendly.com/janet-gonzales/meet-with-janet" target="_blank" rel="noopener">Book a call</a></div>'
+        + '<div class="ct-opt"><svg class="ct-ico" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#141414" stroke-width="2.5" stroke-linejoin="miter" stroke-linecap="square"><path d="M11 17 H31 V28 a7 7 0 0 1 -7 7 H18 a7 7 0 0 1 -7 -7 Z"/><path d="M31 20 h4 a5 5 0 0 1 0 10 h-3"/><path d="M8 39 H34" stroke-width="3"/><path d="M18 7 q4 3 0 7 M26 7 q4 3 0 7" stroke-width="2" stroke-linecap="round"/></svg><h3>Let’s chat in person</h3><p>I split my time between San Francisco, Portland and Austin. If you’re nearby, let’s grab a coffee.</p><a class="ct-btn" href="mailto:janet@gonzales.com">Email me</a></div>'
+        + '<div class="ct-opt"><svg class="ct-ico" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#141414" stroke-width="2.5" stroke-linejoin="miter" stroke-linecap="square"><rect x="10" y="6" width="28" height="34"/><rect x="14" y="10" width="20" height="14"/><path d="M20 15 v3 M28 15 v3"/><path d="M20 20 q4 3 8 0" stroke-width="2" stroke-linecap="round"/><path d="M15 31 H33" stroke-width="2.5"/></svg><h3>Let’s chat online</h3><p>Anywhere else in the world, a video call works just as well, pick a time that suits you.</p><a class="ct-btn" href="https://calendly.com/janet-gonzales/meet-with-janet" target="_blank" rel="noopener">Book a call</a></div>'
+        + '<div class="ct-opt"><svg class="ct-ico" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#141414" stroke-width="2.5" stroke-linejoin="miter" stroke-linecap="square"><rect x="8" y="11" width="32" height="29"/><rect x="8" y="11" width="32" height="7" fill="#141414" stroke="none"/><path d="M16 6 V14 M32 6 V14"/><rect x="25" y="26" width="8" height="8" fill="#e8b24a" stroke="none"/><path d="M14 25 H19 M14 32 H19" stroke-width="2.5"/></svg><h3>Book a Collaboration Day</h3><p>A full or half day where I work alongside you in your codebase, or live-prototype in Claude, to uplevel your product.</p><button type="button" class="ct-btn" data-open-book>Request a day</button></div>'
         + '</div>'
         + '<div class="ct-reach"><span class="ct-reach-l">Or reach me directly</span>'
         + '<a class="rd-link" href="mailto:janet@gonzales.com">janet@gonzales.com</a></div>'
+        + '</div>',
+      book: '<div class="rd-body bk-wrap" style="max-width:600px">'
+        + '<h2 class="ct-h">Book a Collaboration Day</h2>'
+        + '<p class="rd-sum" style="margin:.7rem 0 1.2rem">A focused day (or half day) where I work alongside you in your existing codebase, or live-prototype in Claude, to help uplevel your product. Pick a format and the days that suit you, and I’ll confirm by email.</p>'
+        + '<form id="bookForm" class="bk-form">'
+        + '<fieldset><legend>Format</legend>'
+        + '<label class="bk-opt"><input type="radio" name="session" value="Full day ($1,250)" required> Full day&nbsp;·&nbsp;<b>$1,250</b></label>'
+        + '<label class="bk-opt"><input type="radio" name="session" value="Half day ($625)"> Half day&nbsp;·&nbsp;<b>$625</b></label>'
+        + '</fieldset>'
+        + '<fieldset><legend>Preferred day(s)</legend>'
+        + '<div class="bk-dates-row"><input type="date" class="bk-date-input" aria-label="Preferred date"><button type="button" class="bk-add">+ Add date</button></div>'
+        + '<div class="bk-days"></div>'
+        + '<p class="bk-hint">Add one or more dates that work for you, or leave blank if you are flexible.</p>'
+        + '</fieldset>'
+        + '<div class="bk-field"><label>Your name</label><input type="text" name="name" required></div>'
+        + '<div class="bk-field"><label>Your email</label><input type="email" name="email" required></div>'
+        + '<div class="bk-field"><label>What would you like to work on? (optional)</label><textarea name="notes" rows="3"></textarea></div>'
+        + '<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">'
+        + '<button type="submit" class="ct-btn">Send my request</button>'
+        + '<p class="bk-note">Your request goes straight to Janet, no email app needed.</p>'
+        + '</form>'
         + '</div>'
     };
 
@@ -1589,6 +1641,88 @@
 
     [].forEach.call(document.querySelectorAll('.dicon'), function(b){
       b.addEventListener('click', function(){ openInfo(b.dataset.info); });
+    });
+
+    // Book a Collaboration Day: open the popup, manage the date list, and send the request automatically
+    var BOOK_ENDPOINT = 'https://api.web3forms.com/submit';
+    var BOOK_KEY = '1e75e5d5-697d-4dd4-a6fb-5c2ad00e20e4'; // Janet's Web3Forms access key
+    var bkFmt = function(v){ var p = v.split('-'); if (p.length !== 3) return v; var m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return m[(+p[1]) - 1] + ' ' + (+p[2]) + ', ' + p[0]; };
+    function bkFail(f, btn){
+      if (btn){ btn.disabled = false; btn.textContent = 'Send my request'; }
+      if (!f.querySelector('.bk-err')){
+        var d = document.createElement('p'); d.className = 'bk-note bk-err'; d.style.color = '#8a2a2a';
+        d.innerHTML = 'Sorry, that didn’t send. Please email <a class="rd-link" href="mailto:janet@gonzales.com">janet@gonzales.com</a> directly.';
+        f.appendChild(d);
+      }
+    }
+    document.addEventListener('click', function(e){
+      var open = e.target.closest('[data-open-book]');
+      if (open){
+        e.preventDefault();
+        var fromContact = !!open.closest('#rdScroll');
+        openInfo('book');
+        var di = document.querySelector('.bk-date-input'); if (di) di.min = new Date().toISOString().slice(0, 10);
+        if (fromContact){
+          var wrap = document.querySelector('.bk-wrap');
+          if (wrap && !wrap.querySelector('.bk-back')){
+            var bk = document.createElement('button');
+            bk.type = 'button'; bk.className = 'bk-back'; bk.setAttribute('data-back-contact', '');
+            bk.textContent = '← Back to contact';
+            wrap.insertBefore(bk, wrap.firstChild);
+          }
+        }
+        return;
+      }
+      var backc = e.target.closest('[data-back-contact]');
+      if (backc){ e.preventDefault(); openInfo('contact'); return; }
+      var add = e.target.closest('.bk-add');
+      if (add){
+        e.preventDefault();
+        var form = add.closest('form'); if (!form) return;
+        var input = form.querySelector('.bk-date-input'), list = form.querySelector('.bk-days');
+        var v = input && input.value;
+        if (!v){ if (input) input.focus(); return; }
+        if (list.querySelector('[data-date="' + v + '"]')){ input.value = ''; return; }
+        var label = bkFmt(v);
+        var chip = document.createElement('span');
+        chip.className = 'bk-day'; chip.setAttribute('data-date', v); chip.setAttribute('data-label', label);
+        var tx = document.createElement('span'); tx.textContent = label;
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'bk-day-x'; x.setAttribute('aria-label', 'Remove ' + label); x.textContent = '×';
+        chip.appendChild(tx); chip.appendChild(x); list.appendChild(chip);
+        input.value = ''; input.focus(); return;
+      }
+      var rem = e.target.closest('.bk-day-x');
+      if (rem){ e.preventDefault(); var c = rem.closest('.bk-day'); if (c) c.remove(); return; }
+    });
+    document.addEventListener('submit', function(e){
+      var f = e.target.closest('#bookForm'); if (!f) return;
+      e.preventDefault();
+      var val = function(sel){ var el = f.querySelector(sel); return el ? el.value.trim() : ''; };
+      var sess = (f.querySelector('input[name="session"]:checked') || {}).value || '(not chosen)';
+      var days = [].map.call(f.querySelectorAll('.bk-days .bk-day'), function(x){ return x.getAttribute('data-label') || x.getAttribute('data-date'); });
+      var name = val('[name="name"]'), email = val('[name="email"]'), notes = val('[name="notes"]');
+      var btn = f.querySelector('.ct-btn');
+      var payload = {
+        access_key: BOOK_KEY,
+        subject: 'Collaboration Day request: ' + sess,
+        from_name: name || 'Portfolio booking',
+        replyto: email,
+        botcheck: !!((f.querySelector('[name="botcheck"]') || {}).checked),
+        Format: sess,
+        'Preferred days': days.length ? days.join(', ') : 'Flexible',
+        Name: name,
+        Email: email,
+        'What to work on': notes || '(none)'
+      };
+      if (btn){ btn.disabled = true; btn.textContent = 'Sending…'; }
+      fetch(BOOK_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          if (res && res.success){
+            f.innerHTML = '<div class="bk-result"><strong>Thanks, your request is on its way.</strong><br>I’ll confirm by email shortly.</div>';
+          } else { bkFail(f, btn); }
+        })
+        .catch(function(){ bkFail(f, btn); });
     });
 
     // intro: hold the desk full-screen, then cut to the split on first interaction (or shortly after)
