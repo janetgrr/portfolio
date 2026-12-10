@@ -1,0 +1,1641 @@
+<meta charset="utf-8">
+<title>Janet UX</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap">
+<style>
+  /* Grayscale UI, full-color project images. The page opens on a full-screen System-7 desk, then
+     slides right to reveal the bio panel. Click a window (or a List row) and the case study opens
+     as a maximized window filling the desk side, full-length content pulled from janetux.com. */
+  /* Switzer — self-hosted custom body/UI typeface (woff2) */
+  @font-face { font-family: "Switzer"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/switzer-regular.woff2") format("woff2"); }
+  @font-face { font-family: "Switzer"; font-style: italic; font-weight: 400; font-display: swap; src: url("assets/fonts/switzer-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Switzer"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/fonts/switzer-medium.woff2") format("woff2"); }
+  @font-face { font-family: "Switzer"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/switzer-semibold.woff2") format("woff2"); }
+  @font-face { font-family: "Switzer"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/fonts/switzer-bold.woff2") format("woff2"); }
+  @font-face { font-family: "Switzer"; font-style: normal; font-weight: 800; font-display: swap; src: url("assets/fonts/switzer-extrabold.woff2") format("woff2"); }
+  :root {
+    --bg: #262626; --panel: #303030; --fg: #ededed; --muted: #a4a4a4; --line: #3a3a3a;
+    --accent: #f2f2f2; --ink-strong: #ffffff; --gold: #e8b24a; --gold-ink: #a9791a;
+    --desk: #8a8a8a; --win: #e8e8e8; --win-ink: #141414;
+    --grad: linear-gradient(104deg, #b5603c 0%, #e0892e 34%, #ecb63e 62%, #93b23c 100%);
+    --ff-ui: "Switzer", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --ff-pixel: "Pixelify Sans", ui-monospace, monospace;
+    --ff-tiny: "Silkscreen", ui-monospace, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body { background: var(--bg); color: var(--fg); font-family: var(--ff-ui); font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; letter-spacing: -0.008em; min-height: 100vh; }
+  h1,h2,h3 { font-family: var(--ff-ui); font-weight: 700; margin: 0; letter-spacing: -0.032em; text-wrap: balance; }
+  a { color: inherit; }
+  .hl { color: var(--gold); font-weight: 600; }
+  .hl-grad { font-weight: 600; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+  .lede-link { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  .lede-link:hover { color: var(--ink-strong); }
+
+  /* layout + intro */
+  .shell { display: grid; grid-template-columns: minmax(0,45fr) minmax(0,55fr); align-items: start; min-height: 100vh; transition: grid-template-columns .95s cubic-bezier(.5,0,.08,1); }
+  .col { container-type: inline-size; min-width: 0; max-width: 940px; padding: clamp(26px, 3.4vw, 72px); padding-left: max(clamp(26px,3.4vw,72px), env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: clamp(1.5rem, 2.6cqi, 2.4rem); }
+  .desk { align-self: stretch; position: sticky; top: 0; height: 100vh; min-width: 0; container-type: inline-size; overflow: hidden; background-color: var(--desk); background-image: radial-gradient(rgba(0,0,0,.16) 1px, transparent 1.4px); background-size: 4px 4px; border-left: 1px solid #000; }
+  /* intro: the desk boots full-screen, then cuts to the half-and-half split */
+  @keyframes deskIn { from { opacity: 0; } to { opacity: 1; } }
+  .shell.reveal .desk { animation: deskIn .55s ease both; }
+  .col { transition: opacity .9s ease .14s, transform .95s cubic-bezier(.4,0,.2,1) .14s; }
+  @media (min-width: 981px){
+    .shell.boot { grid-template-columns: minmax(0,0fr) minmax(0,100fr); }
+    .shell.boot .col { opacity: 0; transform: translateY(14px); }
+    @media (prefers-reduced-motion: reduce){
+      .shell { transition: none; }
+      .shell.boot { grid-template-columns: minmax(0,45fr) minmax(0,55fr); }
+      .shell.boot .col { opacity: 1; transform: none; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce){ .shell.reveal .desk { animation: none; } }
+
+  .photo { width: clamp(240px, 46cqi, 460px); align-self: flex-start; margin: 0; aspect-ratio: 3/2; overflow: hidden; border: 1px solid var(--line); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; display: block; border-radius: 0; }
+
+  .hero h1 { font-size: clamp(1.7rem, 6.8cqi, 3.95rem); line-height: 1.04; }
+  .hero h1 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+
+  /* left nav icons (About / Contact) */
+  .leftnav { display: flex; gap: 1.7rem; }
+  .lnav { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 2px; color: var(--fg); -webkit-tap-highlight-color: transparent; }
+  .lnav .di2 { width: 58px; height: 58px; display: block; filter: drop-shadow(1px 2px 0 rgba(0,0,0,.45)); transition: transform .15s ease; }
+  .lnav .lbl2 { font-family: var(--ff-pixel); font-size: 1.04rem; color: var(--fg); letter-spacing: .01em; }
+  .lnav:hover .lbl2, .lnav:focus-visible .lbl2 { color: #fff; }
+  .lnav:hover .di2 { transform: translateY(-2px); }
+
+  .about { display: flex; flex-direction: column; gap: .8rem; }
+  .lede { color: var(--muted); font-size: clamp(0.9rem, 3.5cqi, 0.975rem); max-width: 52ch; margin: 0; }
+  .bio-meta { list-style: none; margin: .4rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .55rem; font-family: var(--ff-ui); font-size: clamp(0.9rem, 3.5cqi, 0.975rem); color: var(--fg); }
+  .bio-meta li { display: flex; align-items: center; gap: 12px; }
+  .bm-ic { width: 1.05em; height: 1.05em; flex: none; color: var(--gold); display: block; }
+
+  /* service accordions */
+  html { interpolate-size: allow-keywords; }
+  .svc { border-top: 1px solid var(--line); }
+  .svc details { border-bottom: 1px solid var(--line); }
+  .svc summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: .7rem; padding: clamp(.72rem, 1.4cqi, 1rem) 0; font-family: var(--ff-ui); font-weight: 600; font-size: clamp(1.02rem, 2.1cqi, 1.26rem); letter-spacing: -0.015em; color: var(--fg); }
+  .svc summary::-webkit-details-marker { display: none; }
+  .svc summary .num { display: none; }
+  .svc-title { font-family: var(--ff-ui); font-weight: 700; font-size: clamp(1.15rem, 3.2cqi, 1.82rem); letter-spacing: -.02em; color: var(--fg); margin: clamp(1rem, 3cqi, 2rem) 0 .6rem; }
+  .svc summary .nm { flex: 1; }
+  .svc summary .sign { width: 13px; height: 13px; position: relative; flex: none; color: var(--muted); align-self: center; }
+  .svc summary .sign::before, .svc summary .sign::after { content: ''; position: absolute; background: currentColor; }
+  .svc summary .sign::before { top: 6px; left: 0; width: 13px; height: 1.5px; }
+  .svc summary .sign::after { left: 5.75px; top: 0; width: 1.5px; height: 13px; transition: transform .25s ease; }
+  .svc details[open] summary { color: var(--ink-strong); }
+  .svc details[open] summary .sign { color: var(--fg); }
+  .svc details[open] summary .sign::after { transform: scaleY(0); }
+  .svc .exp { margin: 0; padding: 0 1.4rem .9rem 2.1rem; color: var(--muted); font-size: .98rem; line-height: 1.48; }
+  .svc details::details-content { height: 0; overflow: clip; opacity: 0; transition: height .34s cubic-bezier(.4,0,.2,1), opacity .28s ease, content-visibility .34s allow-discrete; }
+  .svc details[open]::details-content { height: auto; opacity: 1; }
+  @media (prefers-reduced-motion: reduce){ .svc details::details-content { transition: none; } }
+
+  .contact { display: flex; flex-direction: column; gap: .9rem; }
+  .contact h2 { font-size: clamp(1rem, 3.35cqi, 2.15rem); line-height: 1.1; white-space: nowrap; }
+  .contact h2 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+  .ctarow { display: flex; flex-wrap: wrap; gap: .7rem; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--ff-ui); font-weight: 600; font-size: 1rem; padding: .78rem 1.3rem; border-radius: 0; text-decoration: none; cursor: pointer; border: 1px solid var(--fg); background: transparent; color: var(--fg); }
+  .btn.primary { background: #fff; border-color: #000; color: #141414; font-weight: 700; box-shadow: 2.5px 2.5px 0 var(--gold); transition: transform .18s ease, box-shadow .18s ease; }
+  .btn:hover { border-color: #fff; color: #fff; }
+  .btn.primary:hover { color: #141414; transform: translateY(-2px); box-shadow: 3px 4px 0 var(--gold); filter: none; }
+  .socials { display: flex; flex-wrap: wrap; gap: .7rem; }
+  .socials a { color: var(--muted); display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 10px; transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease; }
+  .socials a svg { width: 21px; height: 21px; display: block; }
+  .socials a:hover { color: #141414; background: var(--gold); border-color: var(--gold); transform: translateY(-2px); }
+  .contact .ctarow { margin-top: .5rem; }
+  .contact .socials { margin-top: .7rem; }
+  .contact { padding-bottom: 1.2rem; }
+  footer.sig { color: var(--muted); font-family: var(--ff-ui); font-size: .8rem; letter-spacing: .02em; }
+
+  /* ---------- desk ---------- */
+  .menubar { position: absolute; inset: 0 0 auto; height: 24px; z-index: 30; background: linear-gradient(#fff, #e1e1e1); border-bottom: 1px solid #000; display: flex; align-items: center; gap: 1rem; padding: 0 12px; font-family: var(--ff-pixel); font-size: .86rem; color: #111; }
+  .menubar .mb-ico { width: 14px; height: 15px; display: block; flex: none; fill: #111; }
+  .menubar .bm { font-weight: 600; }
+  .menubar .spacer { flex: 1; }
+  .menubar .clock { font-family: var(--ff-tiny); font-size: .75rem; }
+  @media (max-width: 640px){ .menubar .m-opt { display: none; } }
+
+  .plane { position: absolute; inset: 24px 0 0; --u: 1px; }
+  @container (min-width: 680px){ .plane { --u: 1.08px; } }
+  @container (min-width: 820px){ .plane { --u: 1.2px; } }
+  @container (min-width: 980px){ .plane { --u: 1.34px; } }
+  @container (min-width: 1180px){ .plane { --u: 1.5px; } }
+
+  .deskicons { position: absolute; top: 34px; left: 14px; z-index: 25; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  .dicon { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 3px; width: 74px; -webkit-tap-highlight-color: transparent; }
+  .dicon .di { width: 48px; height: 48px; display: block; filter: drop-shadow(1px 2px 0 rgba(0,0,0,.4)); transition: transform .15s ease; }
+  .dicon .dlabel { font-family: var(--ff-pixel); font-size: .94rem; line-height: 1.1; color: #141414; background: rgba(236,236,236,.88); padding: 1px 7px; border-radius: 2px; }
+  .dicon:hover .dlabel, .dicon:focus-visible .dlabel { background: #141414; color: #efefef; }
+  .dicon:hover .di { transform: translateY(-2px); }
+
+  /* ---------- classic OS windows ---------- */
+  .win { position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * var(--u, 1px)); transform: translate(-50%,-50%) rotate(var(--r, 0deg));
+    background: var(--win); color: var(--win-ink); border: 1px solid #000; cursor: pointer;
+    box-shadow: 1px 0 0 #000, 0 1px 0 #000, 3px 4px 0 rgba(0,0,0,.32);
+    transition: transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s;
+    animation: bob 9s ease-in-out infinite; animation-delay: var(--d, 0s); touch-action: none; }
+  .win:hover { transform: translate(-50%,-50%) rotate(0deg) scale(1.035); z-index: 60; box-shadow: 1px 0 0 #000, 0 1px 0 #000, 6px 9px 0 rgba(0,0,0,.4); animation-play-state: paused; }
+  .win.dragging { animation: none; cursor: grabbing; box-shadow: 1px 0 0 #000, 0 1px 0 #000, 9px 12px 0 rgba(0,0,0,.45); transition: none; }
+  @keyframes bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+  @media (prefers-reduced-motion: reduce){ .win { animation: none; } }
+
+  .win .tb { position: relative; height: 20px; display: flex; align-items: center; padding: 0 4px; cursor: grab; border-bottom: 1px solid #000;
+    background: repeating-linear-gradient(to bottom, #000 0 1px, #e8e8e8 1px 2px) 0 4px / 100% 12px no-repeat, #e8e8e8; }
+  .win.dragging .tb { cursor: grabbing; }
+  .win .tb .box { width: 12px; height: 12px; flex: none; position: relative; z-index: 2; border: 1px solid #000; background: linear-gradient(#fdfdfd, #d9d9d9); box-shadow: inset -1px -1px 0 rgba(0,0,0,.18), inset 1px 1px 0 #fff; }
+  .win .tb .box.zoom::after { content: ''; position: absolute; top: 2px; left: 2px; width: 4px; height: 4px; border: 1px solid #000; }
+  .win .tb .box.close::after { content: '\2715'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--ff-ui); font-size: 9px; font-weight: 700; color: #141414; line-height: 1; }
+  .win .tb .ttl { position: relative; z-index: 2; margin: 0 auto; background: #e8e8e8; padding: 0 8px; font-family: var(--ff-pixel); font-size: .88rem; line-height: 1; white-space: nowrap; max-width: 72%; overflow: hidden; text-overflow: ellipsis; }
+
+  .win .body { display: block; padding: 4px; background: var(--win); }
+  .win .well { border: 1px solid #000; background: #fff; box-shadow: inset 1px 1px 0 rgba(0,0,0,.16); overflow: hidden; }
+  .shot { width: 100%; aspect-ratio: var(--ar, 16/10); object-fit: cover; display: block; transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+  .win:hover .shot { transform: scale(1.06); }
+
+  .win .foot { height: 19px; display: flex; align-items: center; gap: 5px; padding: 0 17px 0 6px; border-top: 1px solid #000; background: #e8e8e8; overflow: hidden; }
+  .win .foot .fico { width: 12px; height: 12px; display: block; flex: none; color: #2a2a2a; fill: currentColor; }
+  .win .grow { position: absolute; right: 0; bottom: 0; width: 13px; height: 13px; z-index: 3; background: #e8e8e8; border-left: 1px solid #000; border-top: 1px solid #000; background-image: repeating-linear-gradient(135deg, #000 0 1px, transparent 1px 2.5px); }
+
+  .win.note .notebody { padding: 12px 13px 16px; background: #f2f1ec; }
+  .win.note .q { margin: 0; font-family: var(--ff-ui); font-size: .86rem; line-height: 1.42; color: #222; font-style: italic; }
+  .win.note .by { display: block; margin-top: 9px; font-family: var(--ff-ui); font-size: .8rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #777; }
+
+  /* ---------- Finder-style list view ---------- */
+  .listwin { position: absolute; inset: 12px; z-index: 30; background: #fff; border: 1px solid #000; box-shadow: 3px 4px 0 rgba(0,0,0,.3), 6px 8px 0 rgba(0,0,0,.14); display: grid; grid-template-rows: auto auto 1fr; overflow: hidden; }
+  .lw-tb { position: relative; height: 22px; display: flex; align-items: center; padding: 0 6px; border-bottom: 1px solid #000; background: repeating-linear-gradient(to bottom, #000 0 1px, #e8e8e8 1px 2px) 0 4px / 100% 14px no-repeat, #e8e8e8; }
+  .lw-tb .box { width: 11px; height: 11px; flex: none; border: 1px solid #000; background: linear-gradient(#fdfdfd,#d9d9d9); position: relative; z-index: 2; }
+  .lw-tb .box::after { content: '\2715'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--ff-ui); font-size: 8px; font-weight: 700; color: #141414; line-height: 1; }
+  .lw-tb .lw-ttl { position: relative; z-index: 2; margin: 0 auto; background: #e8e8e8; padding: 0 8px; font-family: var(--ff-pixel); font-size: .84rem; white-space: nowrap; }
+  .lw-head { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; padding: 6px 15px; border-bottom: 1px solid #000; background: #ededed; font-family: var(--ff-ui); font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: #777; }
+  .lw-rows { overflow: auto; }
+  .lw-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; width: 100%; text-align: left; background: #fff; border: none; border-bottom: 1px solid #ededed; padding: 11px 15px; cursor: pointer; font: inherit; color: #141414; }
+  .lw-row:nth-child(even) { background: #fafafa; }
+  .lw-row:hover { background: #edf0ff; }
+  .lw-ic { display: flex; gap: 3px; }
+  .lw-ic .fico { width: 14px; height: 14px; color: #333; fill: currentColor; }
+  .lw-nm { font-family: var(--ff-ui); font-weight: 700; font-size: 1.02rem; letter-spacing: -0.01em; }
+  .lw-rl { font-family: var(--ff-ui); font-size: .84rem; color: #777; text-align: right; }
+  @media (max-width: 560px){ .lw-rl { display: none; } }
+
+  /* changer */
+  .ico { width: 18px; height: 18px; display: block; flex: none; fill: currentColor; }
+  .strip { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 2px; padding: 6px; background: #1d1d1d; border: 1px solid #343434; border-radius: 15px; box-shadow: 0 18px 38px -14px rgba(0,0,0,.65); font-family: var(--ff-ui); }
+  .strip button { font-family: inherit; background: transparent; border: none; color: #ededed; padding: 8px 11px; cursor: pointer; display: flex; align-items: center; gap: 9px; font-size: .98rem; font-weight: 500; border-radius: 10px; line-height: 1; }
+  .strip button:hover { background: #2c2c2c; }
+  .strip #filterBtn { padding-right: 9px; }
+  .strip .div { width: 1px; align-self: stretch; margin: 5px 3px; background: #343434; }
+  .strip .chev { width: 15px; height: 15px; opacity: .75; transition: transform .2s ease; }
+  .strip #filterBtn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+  .menu { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 41; background: #1d1d1d; border: 1px solid #343434; border-radius: 15px; padding: 7px; box-shadow: 0 22px 48px -14px rgba(0,0,0,.7); min-width: 236px; font-family: var(--ff-ui); }
+  .menu[hidden] { display: none; }
+  .menu button { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: none; border: none; padding: 10px 12px; font: inherit; font-size: 1.02rem; font-weight: 500; color: #ededed; cursor: pointer; border-radius: 10px; }
+  .menu .sep { height: 1px; background: #343434; margin: 6px 8px; }
+  .menu button .ico { opacity: .92; }
+  .menu button .lbl { flex: 1; }
+  .menu button .kbd { font-family: var(--ff-tiny); font-size: .75rem; color: #9a9a9a; letter-spacing: .05em; }
+  .menu button:hover, .menu button[aria-current="true"] { background: #2c2c2c; }
+  .menu button[aria-current="true"] .kbd { color: #fff; }
+
+  .win.dim { opacity: .13; filter: grayscale(.6); pointer-events: none; animation-play-state: paused; }
+
+  /* ---------- case-study reader: fills the desk side ---------- */
+  .reader { position: absolute; inset: 0; z-index: 70; container-type: inline-size; background: var(--win); color: var(--win-ink); display: grid; grid-template-rows: auto 1fr auto; animation: rdIn .34s cubic-bezier(.2,.72,.2,1); }
+  .reader[hidden] { display: none; }
+  @keyframes rdIn { from { opacity: 0; transform: scale(.986) translateY(10px); } to { opacity: 1; transform: none; } }
+  .reader.closing { animation: rdOut .24s cubic-bezier(.4,0,.9,.4) forwards; pointer-events: none; }
+  @keyframes rdOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.975) translateY(12px); } }
+  .rd-tb { position: relative; height: 24px; display: flex; align-items: center; padding: 0 7px; border-bottom: 1px solid #000; background: repeating-linear-gradient(to bottom, #000 0 1px, #e8e8e8 1px 2px) 0 4px / 100% 16px no-repeat, #e8e8e8; }
+  .rd-tb .box { width: 14px; height: 14px; flex: none; position: relative; z-index: 2; border: 1px solid #000; background: linear-gradient(#fdfdfd,#d9d9d9); box-shadow: inset -1px -1px 0 rgba(0,0,0,.18), inset 1px 1px 0 #fff; cursor: pointer; }
+  .rd-tb .box.zoom { cursor: default; }
+  .rd-tb .box.zoom::after { content: ''; position: absolute; top: 2px; left: 2px; width: 5px; height: 5px; border: 1px solid #000; }
+  .rd-tb #rdClose::after { content: '\2715'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--ff-ui); font-size: 11px; font-weight: 700; color: #111; line-height: 1; }
+  .rd-tb #rdClose:hover { background: #e2574a; }
+  .rd-tb #rdClose:hover::after { color: #fff; }
+  .rd-tb .rd-ttl { position: relative; z-index: 2; margin: 0 auto; background: #e8e8e8; padding: 0 10px; font-family: var(--ff-pixel); font-size: .98rem; line-height: 1; white-space: nowrap; max-width: 68%; overflow: hidden; text-overflow: ellipsis; }
+  .rd-scroll { overflow: auto; background: #fff; }
+  .rd-head { padding: clamp(20px,3.6cqi,38px) clamp(20px,3.6cqi,42px) 18px; max-width: 900px; margin: 0 auto; width: 100%; }
+  .rd-role { font-family: var(--ff-ui); font-weight: 700; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; }
+  .rd-head h2 { font-family: var(--ff-ui); font-weight: 700; font-size: clamp(1.55rem, 5.2cqi, 2.3rem); letter-spacing: -0.03em; line-height: 1.03; color: #111; margin: .5rem 0 0; }
+  .rd-sum { font-family: var(--ff-ui); font-size: clamp(0.9rem, 2.5cqi, 0.975rem); line-height: 1.5; color: #2a2a2a; margin: 1rem 0 0; }
+  .rd-meta { display: flex; flex-wrap: wrap; gap: 11px 24px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #e3e3e3; }
+  .rd-meta dt { font-family: var(--ff-ui); font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: #9a9a9a; margin: 0; }
+  .rd-meta dd { margin: 3px 0 0; font-family: var(--ff-ui); font-size: .9rem; font-weight: 600; color: #222; }
+  .rd-hero { width: 100%; aspect-ratio: var(--rdar, 16/10); max-height: 68vh; object-fit: cover; display: block; border-block: 1px solid #000; background: #0c0c0c; }
+  .rd-body { padding: clamp(20px,3.6cqi,42px); max-width: 900px; margin: 0 auto; }
+  .rd-sec { margin-top: 4.2rem; }
+  .rd-sec:first-child { margin-top: 0; }
+  .rd-sec h3 { font-family: var(--ff-ui); font-size: clamp(1.25rem, 3.4cqi, 1.7rem); font-weight: 700; letter-spacing: -.015em; text-transform: none; color: #111; margin: 0 0 .7rem; scroll-margin-top: 28px; }
+  .rd-sec p strong { font-weight: 700; color: #141414; }
+  .rd-sec p { font-family: var(--ff-ui); font-size: clamp(0.9rem, 2.5cqi, 0.975rem); line-height: 1.62; color: #383838; margin: 0; }
+  .rd-sec p + p { margin-top: .85rem; }
+  .rd-sub { font-family: var(--ff-ui); font-size: clamp(.8rem, 1.9cqi, .9rem); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #1F4A2B; margin: 0 0 .55rem; scroll-margin-top: 28px; }
+  .rd-refs { margin: 1.25rem 0 0; }
+  .rd-refs-l { display: block; font-family: var(--ff-ui); font-weight: 700; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; margin-bottom: .55rem; }
+  .rd-refs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .42rem; }
+  .rd-refs li { font-family: var(--ff-ui); font-size: .92rem; line-height: 1.45; color: #383838; }
+  .rd-refs a { color: #1F4A2B; text-decoration: none; border-bottom: 1px solid rgba(31,74,43,.28); }
+  .rd-refs a:hover { border-bottom-color: #1F4A2B; }
+  .rd-refs a::after { content: ' \2197'; color: #a9791a; }
+  .rd-sec-img { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; object-position: center; margin: 14px 0 22px; border: 1px solid #e3e3e3; border-radius: 4px; background: #f3f3f3; }
+  .rd-gallery { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 6px; align-items: flex-end; }
+  .rd-gallery img { height: clamp(180px, 32cqi, 300px); width: auto; max-width: 100%; display: block; object-fit: cover; border: 1px solid #000; border-radius: 4px; background: #efece4; }
+  .rd-gallery .gcap { flex-basis: 100%; font-family: var(--ff-ui); font-size: .85rem; color: #6a6a6a; margin: 2px 0 0; }
+  .rd-gallery-full { display: block; }
+  .rd-gallery-full img { width: 100%; height: auto; max-height: none; margin: 0 0 12px; border-radius: 4px; }
+  .rd-gallery-full .gcap { margin-top: 2px; }
+  .rd-car { margin: 16px 0 26px; }
+  .rd-car-stage { position: relative; aspect-ratio: 67/85; max-height: 70vh; margin: 0 auto; border: 1px solid #000; border-radius: 6px; overflow: hidden; box-shadow: 2px 3px 0 rgba(0,0,0,.16); }
+  .rd-car-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform: translateX(20px); transition: opacity .45s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
+  .rd-car-slide.is-on { opacity: 1; transform: none; }
+  .rd-car-arw { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #000; background: rgba(255,255,255,.94); border-radius: 50%; cursor: pointer; font-size: 1.25rem; line-height: 1; color: #111; box-shadow: 1.5px 1.5px 0 rgba(0,0,0,.28); z-index: 3; }
+  .rd-car-arw:hover { background: #fff; }
+  .rd-car-arw:active { transform: translateY(-50%) translate(1px,1px); }
+  .rd-car-prev { left: 10px; }
+  .rd-car-next { right: 10px; }
+  .rd-car-count { position: absolute; right: 10px; top: 10px; z-index: 3; font-family: var(--ff-tiny); font-size: .75rem; letter-spacing: .04em; color: #fff; background: rgba(0,0,0,.5); padding: 3px 8px; border-radius: 20px; }
+  .rd-car-dots { display: flex; justify-content: center; gap: 9px; margin-top: 16px; }
+  .rd-car-pip { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #000; background: #fff; cursor: pointer; padding: 0; }
+  .rd-car-pip.is-on { background: #000; }
+  /* ---- Phone click-through prototype: realistic device on full-bleed brand band ---- */
+  .rd-phones { position: relative; width: 100cqw; left: 50%; margin-left: -50cqw; margin-top: 20px; margin-bottom: 26px; padding: clamp(36px,6cqi,76px) clamp(16px,3cqi,40px); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; border-block: 1px solid #000; }
+  .rd-pt-dev { position: relative; display: inline-block; padding: clamp(8px,1.05cqi,12px); background: linear-gradient(135deg,#3b3b3e,#0a0a0b 44%,#242426); border-radius: clamp(40px,5.2cqi,58px); box-shadow: 0 30px 60px -16px rgba(0,0,0,.66), 0 4px 10px rgba(0,0,0,.3), inset 0 0 0 1.5px rgba(255,255,255,.1), inset 0 0 0 3px rgba(0,0,0,.5); }
+  .rd-pt-rail { position: absolute; width: 3px; border-radius: 0 2px 2px 0; background: linear-gradient(#2c2c2e,#161617); z-index: 1; }
+  .rd-pt-rail.l { left: -2px; border-radius: 2px 0 0 2px; }
+  .rd-pt-rail.r { right: -2px; }
+  .rd-pt-rail.v1 { top: 20%; height: 5.5%; }
+  .rd-pt-rail.v2 { top: 27.5%; height: 9%; }
+  .rd-pt-rail.v3 { top: 38.5%; height: 9%; }
+  .rd-pt-rail.p  { top: 29%; height: 13%; }
+  .rd-pt-glass { position: relative; height: clamp(400px, 62cqi, 620px); aspect-ratio: 9 / 19.5; border-radius: clamp(32px,4.1cqi,47px); overflow: hidden; background: #000; }
+  .rd-pt-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(118deg, rgba(255,255,255,.12), rgba(255,255,255,0) 26%, rgba(255,255,255,0) 82%, rgba(255,255,255,.05)); pointer-events: none; z-index: 2; }
+  .rd-pt-screen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; opacity: 0; transition: opacity .55s ease; }
+  .rd-pt-screen.is-on { opacity: 1; }
+  /* full-bleed section image (edge to edge within the reader) */
+  .rd-fullimg { position: relative; width: 100cqw; left: 50%; margin-left: -50cqw; margin-top: 18px; margin-bottom: 24px; display: block; border-block: 1px solid #000; background: #0c0c0c; }
+  .rd-fullimg img { width: 100%; height: auto; max-height: 82vh; object-fit: cover; display: block; }
+  /* pre-rendered phone mockup floating on a brand band */
+  .rd-mock { position: relative; width: 100cqw; left: 50%; margin-left: -50cqw; margin-top: 20px; margin-bottom: 26px; padding: clamp(30px,5cqi,64px) clamp(16px,3cqi,40px); box-sizing: border-box; display: flex; justify-content: center; align-items: center; border-block: 1px solid #000; }
+  .rd-mock img { height: clamp(420px, 66cqi, 668px); width: auto; max-width: 100%; display: block; filter: drop-shadow(0 26px 46px rgba(0,0,0,.42)); }
+  .rd-mock video { height: clamp(460px, 72cqi, 740px); width: auto; max-width: 100%; display: block; border-radius: 20px; box-shadow: 0 20px 42px rgba(40,56,30,.26); }
+  .rd-scrollsite { width: 100%; margin: 20px 0 26px; border: 1px solid #000; border-radius: 11px; overflow: hidden; box-shadow: 3px 5px 0 rgba(0,0,0,.16); background: #fff; }
+  .rd-ss-bar { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 15px; background: #ece7dd; border-bottom: 1px solid #000; }
+  .rd-ss-dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,.3); flex: none; }
+  .rd-ss-url { margin-left: 12px; font-family: var(--ff-ui); font-size: .8rem; color: #6a6a6a; background: #fff; border: 1px solid #d9d2c4; border-radius: 20px; padding: 3px 14px; }
+  .rd-ss-view { position: relative; height: 460px; overflow: hidden; background: #FFFBF1; }
+  .rd-ss-view img { position: absolute; top: 0; left: 0; width: 100%; height: auto; display: block; animation: ssScroll 26s linear infinite alternate; }
+  .rd-ss-view:hover img { animation-play-state: paused; }
+  @keyframes ssScroll { 0% { transform: translateY(0); } 100% { transform: translateY(calc(-100% + 460px)); } }
+  @media (prefers-reduced-motion: reduce) { .rd-ss-view img { animation: none; } .rd-ss-view { overflow-y: auto; } }
+  /* ---- Stat cards (big number / link) ---- */
+  .rd-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 18px 0 6px; }
+  .rd-stat { position: relative; display: flex; flex-direction: column; gap: 5px; padding: 17px 18px; border: 1.5px solid #e0e0e0; border-radius: 9px; background: #fafafa; text-decoration: none; color: inherit; }
+  a.rd-stat { transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+  a.rd-stat:hover { border-color: #000; transform: translateY(-2px); box-shadow: 2px 3px 0 rgba(0,0,0,.14); }
+  .rd-stat-n { font-family: var(--ff-ui); font-weight: 700; font-size: clamp(1.4rem, 4.2cqi, 2rem); letter-spacing: -.025em; color: #111; line-height: 1.04; }
+  .rd-stat-l { font-family: var(--ff-ui); font-size: .96rem; line-height: 1.4; color: #555; }
+  .rd-stat-go { position: absolute; right: 13px; top: 13px; font-size: .95rem; color: #aaa; }
+  a.rd-stat:hover .rd-stat-go { color: #111; }
+  @media (max-width: 520px){ .rd-stats { grid-template-columns: 1fr; } }
+  /* ---- Press quotes ---- */
+  .rd-quotes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 16px 0 6px; }
+  .rd-quotes .rd-pquote:only-child { grid-column: 1 / -1; }
+  .rd-pquote { position: relative; margin: 0; padding: 16px 18px 15px 42px; border: 1.5px solid #e4e4e4; border-radius: 9px; background: #fbfaf7; }
+  .rd-pquote::before { content: "\201C"; position: absolute; left: 13px; top: 12px; font-family: Georgia, "Times New Roman", serif; font-size: 2.6rem; line-height: .7; color: var(--gold-ink); }
+  .rd-pquote p { margin: 0 0 9px; font-family: var(--ff-ui); font-weight: 700; font-style: italic; font-size: clamp(1.02rem, 2.4cqi, 1.16rem); line-height: 1.42; color: #1b1b1b; }
+  .rd-pquote cite { display: block; font-style: normal; font-family: var(--ff-ui); font-weight: 700; font-size: .84rem; letter-spacing: .01em; color: var(--gold-ink); }
+  .rd-pquote cite a { color: inherit; text-decoration: none; }
+  .rd-pquote cite a:hover { text-decoration: underline; }
+  @media (max-width: 520px){ .rd-quotes { grid-template-columns: 1fr; } }
+  /* ---- Wallet card stack (credentials drop into place) ---- */
+  .rd-wallet { margin: 18px 0 2px; display: flex; justify-content: center; }
+  .rd-wallet-stage { position: relative; width: min(300px, 76%); aspect-ratio: 1/1; }
+  .rd-wcard { position: absolute; left: 0; right: 0; top: 0; margin: 0 auto; width: 90%; aspect-ratio: 16/10; border-radius: 13px; border: 1.5px solid rgba(0,0,0,.28); box-shadow: 0 7px 18px rgba(0,0,0,.2); padding: 13px 15px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; opacity: 0; will-change: transform, opacity; }
+  .rd-wallet-stage.go .rd-wcard { animation: wCard .6s cubic-bezier(.2,.82,.3,1) both; animation-delay: calc(var(--i,0) * .18s); }
+  @keyframes wCard { 0% { opacity: 0; transform: translateY(-46px) rotate(-7deg) scale(.9); } 70% { opacity: 1; } 100% { opacity: 1; transform: var(--rest, none); } }
+  .rd-wcard .wk { font-family: var(--ff-tiny); font-size: .5rem; letter-spacing: .07em; opacity: .9; }
+  .rd-wcard .wt { font-family: var(--ff-ui); font-weight: 700; font-size: 1rem; letter-spacing: -.01em; }
+  .rd-wcard .wrow { display: flex; align-items: center; justify-content: space-between; }
+  .rd-wcard .wchk { width: 17px; height: 17px; border-radius: 50%; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; font-size: .66rem; }
+  .rd-wallet-foot { display: flex; justify-content: center; margin-top: 10px; }
+  @media (prefers-reduced-motion: reduce){ .rd-wallet-stage .rd-wcard, .rd-wallet-stage.go .rd-wcard { animation: none; opacity: 1; transform: var(--rest, none); } }
+  .rd-trade { margin: 2rem 0 1.1rem; padding: 0; }
+  .rd-trade p { margin: 0; font-family: var(--ff-ui); font-weight: 400; font-style: italic; font-size: clamp(1.04rem, 2.5cqi, 1.22rem); line-height: 1.58; letter-spacing: -.003em; color: #4b4b4b; }
+  .rd-pull { position: relative; margin: 2.8rem auto; max-width: 760px; background: #fff; border: 1.5px solid #000; box-shadow: 3px 4px 0 rgba(0,0,0,.28), 6px 8px 0 rgba(0,0,0,.12); }
+  .rd-pull-tb { position: relative; height: 24px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #000; background: repeating-linear-gradient(to bottom, #000 0 1px, #e8e8e8 1px 2px) 0 4px / 100% 16px no-repeat, #e8e8e8; }
+  .rd-pull-box { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); width: 11px; height: 11px; border: 1px solid #000; background: #e8e8e8; box-shadow: inset -1px -1px 0 rgba(0,0,0,.18), inset 1px 1px 0 #fff; }
+  .rd-pull-ttl { position: relative; background: #e8e8e8; padding: 0 12px; font-family: var(--ff-ui); font-weight: 700; font-size: .8rem; line-height: 1; letter-spacing: .05em; text-transform: uppercase; color: #3a3a3a; }
+  .rd-pull blockquote { margin: 0; padding: clamp(18px,3cqi,30px) clamp(18px,3.4cqi,34px); font-family: var(--ff-ui); font-weight: 700; font-size: clamp(1.22rem,3.3cqi,1.8rem); line-height: 1.34; letter-spacing: -.02em; color: #141414; }
+  .rd-pull blockquote::before { content: none; }
+  .rd-proc { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+  .rd-pcard { position: relative; background: #fff; border: 1px solid #000; border-radius: 0; box-shadow: 1.5px 1.5px 0 rgba(0,0,0,.16); overflow: hidden; transition: transform .22s cubic-bezier(.2,.7,.2,1), box-shadow .22s ease; }
+  .rd-pcard:hover { transform: translateY(-4px); box-shadow: 0 11px 20px -9px rgba(0,0,0,.5), 1.5px 1.5px 0 rgba(0,0,0,.16); }
+  .rd-pbar { display: flex; align-items: stretch; height: 15px; border-bottom: 1px solid #000; background: #e7e7e7; transition: background .18s ease; }
+  .rd-pcard:hover .rd-pbar { background: repeating-linear-gradient(to bottom, #111 0 1px, #e7e7e7 1px 3px); }
+  .rd-pn { font-family: var(--ff-tiny); font-size: .5rem; line-height: 1; letter-spacing: .03em; color: #111; display: flex; align-items: center; padding: 0 6px; border-right: 1px solid #000; background: #f4f4f4; transition: background .18s ease, color .18s ease; }
+  .rd-pcard:hover .rd-pn { background: #111; color: #fff; }
+  .rd-pbody { padding: 11px 13px 13px; }
+  /* dithered dissolve: 1-bit ordered-dot reveal, true to QuickDraw */
+  @property --dsv { syntax: "<percentage>"; inherits: false; initial-value: 160%; }
+  @keyframes ditherIn { from { --dsv: 0%; } to { --dsv: 120%; } }
+  /* reveal-on-scroll: sections dissolve in once as they enter view */
+  .abx-rv.rv { opacity: 0; transform: translateY(28px); }
+  .abx-rv.rv-in { opacity: 1; transform: none; animation: ditherIn .72s steps(11) both;
+    -webkit-mask-image: radial-gradient(circle at center, #000 var(--dsv,160%), rgba(0,0,0,0) calc(var(--dsv,160%) + 2%));
+            mask-image: radial-gradient(circle at center, #000 var(--dsv,160%), rgba(0,0,0,0) calc(var(--dsv,160%) + 2%));
+    -webkit-mask-size: 3px 3px; mask-size: 3px 3px; -webkit-mask-repeat: repeat; mask-repeat: repeat; }
+  /* case-study sections reveal their children one by one */
+  .rd-sec.rv > * { opacity: 0; }
+  .rd-sec.rv-in > * { opacity: 1; animation: ditherIn .62s steps(9) both;
+    -webkit-mask-image: radial-gradient(circle at center, #000 var(--dsv,160%), rgba(0,0,0,0) calc(var(--dsv,160%) + 2%));
+            mask-image: radial-gradient(circle at center, #000 var(--dsv,160%), rgba(0,0,0,0) calc(var(--dsv,160%) + 2%));
+    -webkit-mask-size: 3px 3px; mask-size: 3px 3px; -webkit-mask-repeat: repeat; mask-repeat: repeat; }
+  .rd-sec.rv-in > *:nth-child(2){ animation-delay: .13s; }
+  .rd-sec.rv-in > *:nth-child(3){ animation-delay: .26s; }
+  .rd-sec.rv-in > *:nth-child(4){ animation-delay: .39s; }
+  .rd-sec.rv-in > *:nth-child(5){ animation-delay: .52s; }
+  .rd-sec.rv-in > *:nth-child(6){ animation-delay: .65s; }
+  @keyframes rvChild { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+  .rd-sec.rv-in .rd-sec-img { animation-name: rvImgPop; animation-timing-function: cubic-bezier(.2,.7,.2,1); -webkit-mask-image: none; mask-image: none; }
+  @keyframes rvImgPop { from { opacity: 0; transform: translateY(26px) scale(.965); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce){ .abx-rv.rv, .rd-sec.rv > * { opacity: 1; transform: none; } .rd-sec.rv-in > *, .abx-rv.rv-in { animation: none; -webkit-mask-image: none; mask-image: none; } }
+
+  /* ---- Flow Player : step/scrub through real screens ---- */
+  .flow { margin: 16px 0 4px; }
+  .flow-win { border: 1.5px solid #000; border-radius: 6px; overflow: hidden; background: #121212; box-shadow: 2px 3px 0 rgba(0,0,0,.24); }
+  .flow-bar { display: flex; align-items: center; gap: 6px; height: 27px; padding: 0 11px; border-bottom: 1.5px solid #000;
+    background: repeating-linear-gradient(to bottom,#000 0 1px,#dcdcdc 1px 2px) 0 5px / 100% 17px no-repeat, #dcdcdc; }
+  .flow-bar .d { width: 9px; height: 9px; flex: none; border-radius: 50%; border: 1px solid #000; background: #cfcac0; box-shadow: inset -1px -1px 0 rgba(0,0,0,.15), inset 1px 1px 0 #fff; }
+  .flow-url { margin-left: 7px; font-family: var(--ff-tiny); font-size: .75rem; letter-spacing: .03em; color: #4a4a4a; background: #fbfaf5; border: 1px solid #000; padding: 2px 11px; border-radius: 9px; }
+  .flow-rec { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-family: var(--ff-tiny); font-size: .5rem; letter-spacing: .08em; color: #a11; }
+  .flow-rec::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d12; box-shadow: 0 0 0 1px rgba(0,0,0,.2); animation: flowRec 1.4s steps(1) infinite; }
+  @keyframes flowRec { 0%,60%{ opacity: 1; } 61%,100%{ opacity: .25; } }
+  .flow-shot video, video.flow-shot { background: #0e0e0e; }
+  .flow-stage { position: relative; aspect-ratio: 3/2; background: #0e0e0e; }
+  .flow-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform: translateX(16px) scale(.995); transition: opacity .5s ease, transform .55s cubic-bezier(.2,.7,.2,1); }
+  .flow-shot.is-on { opacity: 1; transform: none; }
+  .flow-prog { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--gold, #c58a2b); box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+  .flow-ctl { display: flex; align-items: center; gap: 12px; margin-top: 13px; }
+  .flow-arw { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border: 1.5px solid #000; background: linear-gradient(#fff,#e6e2d8); border-radius: 50%; cursor: pointer; font-size: 1.15rem; line-height: 1; color: #111; box-shadow: 1.5px 1.5px 0 rgba(0,0,0,.28); }
+  .flow-arw:hover { background: linear-gradient(#fff,#efe9dc); }
+  .flow-arw:active { transform: translate(1px,1px); box-shadow: .5px .5px 0 rgba(0,0,0,.28); }
+  .flow-dots { display: flex; align-items: center; gap: 9px; margin: 0 auto; }
+  .flow-pip { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #000; background: #fff; cursor: pointer; padding: 0; box-shadow: inset 1px 1px 0 #fff; }
+  .flow-pip.is-on { background: #000; }
+  .flow-cap { margin-top: 13px; min-height: 3.6em; }
+  .flow-step { display: block; font-family: var(--ff-tiny); font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; color: #9a9a9a; margin-bottom: 6px; }
+  .flow-cap p { font-family: var(--ff-ui); font-size: clamp(.98rem,2.5cqi,1.08rem); line-height: 1.56; color: #383838; margin: 0; }
+  .flow-cap strong { color: #121212; font-weight: 700; }
+
+  /* ---- Brand Assembler : the brand builds itself ---- */
+  .bb { margin: 18px 0 4px; }
+  .bbstage { position: relative; aspect-ratio: 16/10; border: 1.5px solid #000; border-radius: 6px; overflow: hidden; box-shadow: 2px 3px 0 rgba(0,0,0,.24); }
+  .bb-mood { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; z-index: 5; }
+  .bbstage.go .bb-mood { animation: bbMood 2.5s ease forwards; }
+  @keyframes bbMood { 0%{ opacity: 0; transform: scale(1.05); } 9%{ opacity: 1; transform: scale(1); } 50%{ opacity: 1; transform: scale(1); } 76%{ opacity: 0; transform: scale(1.08); } 100%{ opacity: 0; } }
+  .bb-cap-ins { position: absolute; left: 10px; top: 9px; z-index: 6; font-family: var(--ff-tiny); font-size: .5rem; letter-spacing: .08em; color: #fff; background: rgba(0,0,0,.55); padding: 3px 8px; border-radius: 3px; opacity: 0; }
+  .bbstage.go .bb-cap-ins { animation: bbCapIns 2.5s ease forwards; }
+  @keyframes bbCapIns { 0%,6%{ opacity: 0; } 14%{ opacity: 1; } 50%{ opacity: 1; } 70%{ opacity: 0; } 100%{ opacity: 0; } }
+  .bb-el { position: absolute; opacity: 0; z-index: 7; will-change: transform, opacity; }
+  .bbstage.go .bb-el { animation: bbDrop .62s cubic-bezier(.2,.85,.25,1) both; animation-delay: calc(1.55s + var(--i,0) * .14s); }
+  @keyframes bbDrop { 0% { opacity: 0; transform: translateY(-18px) scale(.4); } 60% { opacity: 1; } 100% { opacity: 1; transform: var(--rest, none); } }
+  .bb-circle { border-radius: 50%; }
+  .bb-dome { border-radius: 999px 999px 0 0; }
+  .bb-tri { background: transparent; }
+  .bb-word { font-family: "Fredoka", var(--ff-ui); font-weight: 700; line-height: .9; letter-spacing: -.01em; text-align: center; }
+  .bb-tag { font-family: var(--ff-ui); font-weight: 600; text-align: center; }
+  .bb-swwrap { display: flex; overflow: hidden; border: 1.5px solid #000; border-radius: 4px; }
+  .bb-sw { flex: 1; position: relative; transform-origin: left center; }
+  .bbstage.go .bb-sw { animation: bbChip .42s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(2.55s + var(--j,0) * .08s); }
+  @keyframes bbChip { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .bb-sw b { position: absolute; left: 6px; bottom: 5px; font-family: var(--ff-tiny); font-size: .46rem; letter-spacing: .02em; font-weight: 400; white-space: nowrap; }
+  .bb-foot { display: flex; align-items: center; gap: 12px; margin-top: 13px; }
+  .bb-foot .flow-step { margin: 0; }
+  .bb-replay { display: inline-flex; align-items: center; gap: 7px; font-family: var(--ff-ui); font-weight: 600; font-size: .86rem; color: #111; background: linear-gradient(#fff,#e6e2d8); border: 1.5px solid #000; border-radius: 7px; padding: .4rem .8rem; cursor: pointer; box-shadow: 1.5px 1.5px 0 rgba(0,0,0,.28); }
+  .bb-replay:hover { background: linear-gradient(#fff,#efe9dc); }
+  .bb-replay:active { transform: translate(1px,1px); box-shadow: .5px .5px 0 rgba(0,0,0,.28); }
+  @media (prefers-reduced-motion: reduce){
+    .bbstage .bb-el, .bbstage.go .bb-el { animation: none; opacity: 1; transform: var(--rest, none); }
+    .bbstage.go .bb-sw { animation: none; transform: none; }
+    .flow-shot { transition: none; }
+  }
+  .rd-snap-vis img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rd-ill-svg [class^="ia-"] { transform-box: fill-box; transform-origin: center; }
+  @keyframes iaFloat { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-3.5px); } }
+  @keyframes iaScan { 0%,100%{ transform: translateX(-5px); } 50%{ transform: translateX(9px); } }
+  @keyframes iaPulse { 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.16); } }
+  @keyframes iaFlame { 0%,100%{ transform: scaleY(1); opacity:.95; } 50%{ transform: scaleY(.62); opacity:.6; } }
+  @keyframes iaDraw { 0%{ stroke-dashoffset: 100; } 55%,100%{ stroke-dashoffset: 0; } }
+  .ia-float{ animation: iaFloat 2.6s ease-in-out infinite; }
+  .ia-scan{ animation: iaScan 2.9s ease-in-out infinite; }
+  .ia-pulse{ animation: iaPulse 1.9s ease-in-out infinite; }
+  .ia-flame{ animation: iaFlame .5s ease-in-out infinite; }
+  .ia-draw{ stroke-dasharray: 100; animation: iaDraw 3.2s ease-in-out infinite; }
+  .rd-pill { display: flex; align-items: center; justify-content: center; padding: 15px 12px; border-bottom: 1px solid #000; background: #f1efe9; }
+  .rd-ill-svg { display: block; width: 58px; height: 58px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.22)); }
+  .rd-pcard h4 { font-family: var(--ff-ui); font-weight: 700; font-size: .96rem; letter-spacing: -0.01em; color: #111; margin: 0 0 5px; }
+  .rd-pcard p { font-family: var(--ff-ui); font-size: .9rem; line-height: 1.45; color: #4a4a4a; margin: 0; }
+  .rd-track { margin: 20px 0 9px; font-family: var(--ff-tiny); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: #9a9a9a; }
+  .rd-track:first-of-type { margin-top: 12px; }
+  .rd-snap { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 16px 0 0; }
+  .rd-snap-card { display: flex; flex-direction: column; border: 1px solid #000; background: #fff; box-shadow: 1.5px 1.5px 0 rgba(0,0,0,.14); overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+  .rd-snap-card:hover { transform: translateY(-3px); box-shadow: 0 10px 18px -9px rgba(0,0,0,.4), 1.5px 1.5px 0 rgba(0,0,0,.14); }
+  .rd-snap-vis { height: 78px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #000; background: #f1efe9; }
+  .rd-snap-vis svg { display: block; width: 100%; height: 100%; }
+  .rd-snap-bd { padding: 12px 14px 14px; }
+  .rd-snap-l { display: block; font-family: var(--ff-ui); font-weight: 700; font-size: .8rem; letter-spacing: .05em; text-transform: uppercase; color: #8a8a8a; margin-bottom: 5px; }
+  .rd-snap-bd p { margin: 0; font-family: var(--ff-ui); font-size: .95rem; line-height: 1.5; color: #383838; }
+  @media (max-width: 520px){ .rd-snap { grid-template-columns: 1fr; } }
+  @media (max-width: 560px){ .rd-proc { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce){ .rd-ill-svg [class^="ia-"], .rd-proc .rd-pcard, .rd-proc .rd-pbar, .rd-proc .rd-pn, .rd-proc .rd-ill-svg, .rd-snap-card, .rd-snap-vis svg, .reader { animation: none; stroke-dashoffset: 0; opacity: 1; } }
+  .rd-scrollwin { max-height: 64vh; overflow: auto; margin-top: 14px; border: 1px solid #000; border-radius: 3px; background: #fff; }
+  .rd-scrollwin img { width: 100%; display: block; }
+  /* ---------- About page (mirrors janetux.com/about) ---------- */
+  .ab { padding: clamp(22px,3.8cqi,46px) clamp(20px,3.8cqi,46px) clamp(34px,4cqi,60px); max-width: 900px; margin: 0 auto; }
+  .ab-ey { display: block; font-family: var(--ff-ui); font-weight: 700; font-size: .8rem; letter-spacing: .09em; text-transform: uppercase; color: #8a8a8a; }
+  .ab-hero { display: grid; grid-template-columns: 1.35fr .85fr; gap: clamp(18px,3.2cqi,38px); align-items: start; }
+  .ab-hero h1 { font-family: var(--ff-ui); font-weight: 700; font-size: clamp(2.1rem,6.6cqi,3.1rem); letter-spacing: -.03em; line-height: 1; color: #111; margin: .55rem 0 0; }
+  .ab-hero h1 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .ab-hero p { font-family: var(--ff-ui); font-size: clamp(1.05rem,2.7cqi,1.22rem); line-height: 1.52; color: #2a2a2a; margin: 1rem 0 0; }
+  .ab-portrait { border: 1px solid #000; box-shadow: 2.5px 2.5px 0 rgba(0,0,0,.18); background: #fff; padding: 7px; }
+  .ab-portrait img { display: block; width: 100%; border-radius: 180px 180px 3px 3px; background: #d7d7d7; }
+  .ab-sec { margin-top: clamp(32px,4.4cqi,56px); }
+  .ab-sec .ab-ey { margin-bottom: .32rem; }
+  .ab-h2 { font-family: var(--ff-ui); font-weight: 700; font-size: clamp(1.5rem,4.2cqi,2.1rem); letter-spacing: -.028em; line-height: 1.04; color: #111; margin: 0; }
+  .ab-sec > p { font-family: var(--ff-ui); font-size: clamp(1.04rem,2.6cqi,1.14rem); line-height: 1.6; color: #383838; margin: .75rem 0 0; }
+  .ab-stats { display: flex; flex-wrap: wrap; gap: 14px clamp(24px,5cqi,58px); margin-top: 22px; padding-top: 18px; border-top: 1px solid #000; }
+  .ab-stat b { display: block; font-family: var(--ff-ui); font-weight: 700; font-size: clamp(1.9rem,5.2cqi,2.7rem); letter-spacing: -.03em; line-height: 1; color: #111; }
+  .ab-stat span { display: block; font-family: var(--ff-ui); font-size: .82rem; color: #6a6a6a; margin-top: 7px; }
+  .ab-promises { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+  .ab-promise { border: 1px solid #000; box-shadow: 1.5px 1.5px 0 rgba(0,0,0,.16); background: #fff; }
+  .ab-promise .bar { display: flex; align-items: stretch; height: 15px; border-bottom: 1px solid #000; background: #e7e7e7; }
+  .ab-promise .n { display: flex; align-items: center; padding: 0 6px; border-right: 1px solid #000; background: #f4f4f4; font-family: var(--ff-tiny); font-size: .5rem; color: #111; }
+  .ab-promise .bd { padding: 11px 13px 13px; }
+  .ab-promise h4 { font-family: var(--ff-ui); font-weight: 700; font-size: .98rem; letter-spacing: -.01em; color: #111; margin: 0 0 5px; }
+  .ab-promise p { font-family: var(--ff-ui); font-size: .9rem; line-height: 1.45; color: #4a4a4a; margin: 0; }
+  .ab-cards { display: grid; grid-template-columns: repeat(2,1fr); grid-auto-rows: 1fr; gap: 14px; margin-top: 18px; }
+  .ab-card { display: flex; flex-direction: column; border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.16); background: #fff; }
+  .ab-card .cbar { position: relative; display: flex; align-items: center; height: 17px; border-bottom: 1px solid #000; background: repeating-linear-gradient(to bottom,#000 0 1px,#e8e8e8 1px 2px) 0 2px/100% 13px no-repeat, #e8e8e8; }
+  .ab-card .cbar span { position: relative; z-index: 2; margin: 0 auto; max-width: 86%; padding: 0 8px; background: #e8e8e8; font-family: var(--ff-pixel); font-size: .75rem; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #111; }
+  .ab-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; border-bottom: 1px solid #000; background: #d7d7d7; }
+  .ab-card .cbd { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 12px 13px 13px; }
+  .ab-card h4 { font-family: var(--ff-ui); font-weight: 700; font-size: 1rem; letter-spacing: -.01em; line-height: 1.2; color: #111; margin: 0; }
+  .ab-card p { font-family: var(--ff-ui); font-size: .88rem; line-height: 1.45; color: #4a4a4a; margin: 0; flex: 1; }
+  .ab-card a { align-self: flex-start; font-family: var(--ff-ui); font-weight: 700; font-size: .82rem; color: var(--gold-ink); text-decoration: none; }
+  .ab-card a:hover { color: #86620f; }
+  .ab-card { transition: transform .22s cubic-bezier(.2,.7,.2,1), box-shadow .22s ease; }
+  .ab-card:hover { transform: translateY(-4px); box-shadow: 0 12px 22px -10px rgba(0,0,0,.42), 2px 2px 0 rgba(0,0,0,.16); }
+  .ab-promise { transition: transform .2s ease, box-shadow .2s ease; }
+  .ab-promise:hover { transform: translateY(-3px); box-shadow: 0 9px 16px -8px rgba(0,0,0,.4), 1.5px 1.5px 0 rgba(0,0,0,.16); }
+  .ab-portrait { transition: transform .3s ease, box-shadow .3s ease; }
+  .ab-portrait:hover { transform: scale(1.015); box-shadow: 4px 5px 0 rgba(0,0,0,.2); }
+  .ab-stat b { transition: color .2s ease; }
+  .ab-stat:hover b { color: #a9791a; }
+  /* About cleanup: sticky section nav, cleaner promises, consistent crops */
+  .ab-nav { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; gap: 4px; margin: 20px 0 0; padding: 10px 0; background: #fff; border-bottom: 1px solid #e3e3e3; }
+  .ab-nav a { font-family: var(--ff-ui); font-weight: 600; font-size: .8rem; color: #6a6a6a; text-decoration: none; padding: 5px 12px; border-radius: 20px; transition: background .15s ease, color .15s ease; }
+  .ab-nav a:hover { background: #141414; color: #fff; }
+  .ab-sec[id] { scroll-margin-top: 56px; }
+  .ab-promises { grid-template-columns: 1fr; gap: 0; }
+  .ab-promise { display: grid; grid-template-columns: 46px 1fr; align-items: start; gap: 0 18px; border: none; border-radius: 0; box-shadow: none; background: transparent; padding: 16px 0; border-top: 1px solid #e3e3e3; transition: none; }
+  .ab-promise:first-child { border-top: none; padding-top: 6px; }
+  .ab-promise:hover { transform: none; box-shadow: none; }
+  .ab-promise .bar { display: block; height: auto; border: none; background: none; }
+  .ab-promise .n { display: block; padding: 0; border: none; background: none; font-family: var(--ff-ui); font-weight: 700; font-size: 1.2rem; letter-spacing: -.02em; color: #c49a3a; }
+  .ab-promise .bd { grid-column: 2; padding: 0; }
+  .ab-promise h4 { font-size: 1.05rem; margin: 0 0 4px; }
+  .ab-promise p { font-size: .96rem; line-height: 1.5; }
+  .ab-card img { object-position: center; }
+  .ab-know { list-style: none; margin: 16px 0 0; padding: 0; }
+  .ab-know li { position: relative; padding: 12px 0 12px 26px; border-top: 1px solid #e3e3e3; font-family: var(--ff-ui); font-size: clamp(1.02rem,2.5cqi,1.14rem); line-height: 1.5; color: #2a2a2a; }
+  .ab-know li::before { content: '\25C6'; position: absolute; left: 2px; top: 13px; font-size: .68rem; color: #111; }
+  .ab-know a { color: var(--gold-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1.5px; }
+  .ab-know a:hover { color: #86620f; }
+  .ab-alien { margin: 18px 0 0; max-width: 360px; border: 1px solid #000; box-shadow: 2.5px 2.5px 0 rgba(0,0,0,.18); background: #fff; padding: 7px 7px 0; }
+  .ab-alien img { display: block; width: 100%; }
+  .ab-alien figcaption { padding: 9px 0; font-family: var(--ff-pixel); font-size: .75rem; text-align: center; color: #555; }
+  /* About: bold grayscale bands (energy adapted from the janetux About) */
+  .abx { font-family: var(--ff-ui); }
+  .abx-band { padding: clamp(34px, 6cqi, 72px) 0; }
+  .abx .abx-band:last-child { padding-bottom: clamp(64px, 10cqi, 130px); }
+  .abx-band:has(.ab-cards) { padding-bottom: clamp(60px, 9cqi, 120px); }
+  .abx-band.dark { background: #262626; color: #f3f3f3; }
+  .abx-band.light { background: #ffffff; color: #141414; }
+  .abx-band.mute { background: #f3f1ea; color: #141414; }
+  .abx-in { max-width: 880px; margin: 0 auto; padding: 0 clamp(28px, 6cqi, 78px); }
+  .abx-h1, .abx-h2 { font-family: var(--ff-ui); font-weight: 800; letter-spacing: -0.02em; line-height: 1.02; margin: 0; }
+  .abx-h1 { font-size: clamp(2.1rem, 7.4cqi, 3.7rem); }
+  .abx-h2 { font-size: clamp(1.5rem, 5.2cqi, 2.5rem); }
+  .abx-h1 em, .abx-h2 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+  .abx-lead { font-size: clamp(1rem, 2.4cqi, 1.18rem); line-height: 1.55; margin: 1.3rem 0 0; max-width: 46ch; }
+  .abx-band.dark .abx-lead { color: #d6d6d6; }
+  .abx-p { font-size: clamp(.96rem, 2.2cqi, 1.06rem); line-height: 1.62; margin: 1.4rem 0 0; max-width: 64ch; }
+  .abx-hero { display: grid; grid-template-columns: 1.25fr .75fr; gap: clamp(22px, 4cqi, 48px); align-items: center; }
+  .abx-portrait { border: 1px solid rgba(255,255,255,.16); background: #1e1e1e; padding: 7px; margin: 0; }
+  .abx-portrait img { display: block; width: 100%; border-radius: 0; }
+  .abx-stats { display: flex; flex-wrap: wrap; gap: clamp(26px, 6cqi, 74px); margin-top: clamp(22px, 4cqi, 42px); padding-top: 22px; border-top: 2px solid #e0892e; }
+  .abx-stat b { display: block; font-family: var(--ff-ui); font-weight: 800; font-size: clamp(2.1rem, 5.6cqi, 3.3rem); line-height: .9; letter-spacing: -0.03em; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+  .abx-stat span { display: block; font-family: var(--ff-ui); font-weight: 500; font-size: .95rem; letter-spacing: 0; color: #7c7c7c; margin-top: 8px; }
+  .abx-band .ab-promises, .abx-band .ab-cards, .abx-band .ab-know { margin-top: clamp(18px, 3cqi, 30px); }
+  .abx-roll { display: inline-block; will-change: opacity, transform; }
+  .abx-h2:has(.abx-roll) { font-size: clamp(1.35rem, 4.4cqi, 2.1rem); line-height: 1.14; }
+  .ab-cards .ab-card { opacity: 0; }
+  .abx-rv.rv-in .ab-cards .ab-card { animation: abCardIn .55s cubic-bezier(.2,.7,.2,1) both; }
+  .abx-rv.rv-in .ab-cards .ab-card:nth-child(2){ animation-delay: .07s; }
+  .abx-rv.rv-in .ab-cards .ab-card:nth-child(3){ animation-delay: .14s; }
+  .abx-rv.rv-in .ab-cards .ab-card:nth-child(4){ animation-delay: .21s; }
+  .abx-rv.rv-in .ab-cards .ab-card:nth-child(5){ animation-delay: .28s; }
+  .abx-rv.rv-in .ab-cards .ab-card:nth-child(6){ animation-delay: .35s; }
+  @keyframes abCardIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce){ .ab-cards .ab-card { opacity: 1; animation: none; } }
+  @media (max-width: 620px){ .abx-hero { grid-template-columns: 1fr; } .abx-portrait { max-width: 290px; } }
+  @media (max-width: 620px){ .ab-hero { grid-template-columns: 1fr; } .ab-portrait { max-width: 280px; } .ab-cards, .ab-promises { grid-template-columns: 1fr; } .ab-cards { grid-auto-rows: auto; } }
+  .rd-quote { margin: 1.3rem 0 0; font-family: var(--ff-ui); font-size: clamp(1.35rem, 4cqi, 1.85rem); font-weight: 500; line-height: 1.34; letter-spacing: -0.02em; color: #141414; }
+  .rd-cite { display: block; margin-top: 1.1rem; font-style: normal; font-family: var(--ff-ui); font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: #777; }
+  .rd-link { color: var(--gold-ink); font-weight: 700; text-decoration: none; line-height: 2.1; }
+  .rd-link:hover { color: #86620f; }
+  .rd-foot { display: flex; align-items: center; gap: .6rem; height: 42px; padding: 0 10px; border-top: 1px solid #000; background: #e8e8e8; }
+  .rd-foot button { font-family: var(--ff-ui); font-weight: 600; font-size: .9rem; color: #111; background: linear-gradient(#fff,#ededed); border: 1px solid #000; border-radius: 0; padding: .34rem .85rem; cursor: pointer; box-shadow: 1px 1px 0 rgba(0,0,0,.3); }
+  .rd-foot button:hover { background: #fff; }
+  .rd-foot button:active { box-shadow: none; transform: translate(1px,1px); }
+  .rd-foot #rdCloseBtn { color: #b23b2e; border-color: #000; }
+  .rd-foot #rdCloseBtn:hover { background: #e2574a; color: #fff; }
+  .rd-foot .count { margin: 0 auto; font-family: var(--ff-tiny); font-size: .75rem; letter-spacing: .05em; color: #333; }
+  .reader.info .rd-foot { display: none; }
+  .ct-h { font-family: var(--ff-ui); font-weight: 700; font-size: clamp(1.55rem,5.2cqi,2.3rem); letter-spacing: -.03em; line-height: 1.03; color: #111; margin: 0; }
+  .ct-avail { display: inline-flex; align-items: center; gap: 9px; margin: 18px 0 0; font-family: var(--ff-ui); font-weight: 700; font-size: .92rem; color: #262626; }
+  .ct-avail .dot { width: 9px; height: 9px; border-radius: 50%; background: #5fae4e; box-shadow: 0 0 0 3px rgba(95,174,78,.22); flex: none; }
+  .ct-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 24px 0 0; }
+  .ct-opt { display: flex; flex-direction: column; border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.14); background: #fff; padding: 15px 16px 17px; }
+  .ct-opt h3 { font-family: var(--ff-ui); font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; color: #111; margin: 0 0 6px; text-transform: none; }
+  .ct-opt p { flex: 1; font-family: var(--ff-ui); font-size: .92rem; line-height: 1.5; color: #4a4a4a; margin: 0; }
+  .ct-cta { margin: 26px 0 0; }
+  .ct-btn { display: inline-block; font-family: var(--ff-ui); font-weight: 700; font-size: .98rem; color: #fff; background: #262626; border: 1px solid #000; padding: .74rem 1.45rem; text-decoration: none; box-shadow: 2.5px 2.5px 0 var(--gold); transition: transform .18s ease, box-shadow .18s ease; }
+  .ct-btn:hover { transform: translateY(-2px); box-shadow: 3px 4px 0 var(--gold); color: #fff; }
+  .ct-opt .ct-btn { align-self: flex-start; margin-top: 16px; }
+  .ct-reach { margin: 24px 0 0; font-family: var(--ff-ui); font-size: .96rem; color: #4a4a4a; }
+  .ct-reach-l { display: block; font-family: var(--ff-ui); font-weight: 700; font-size: 1.12rem; color: #2a2a2a; margin-bottom: 9px; }
+  .ct-up { margin: 18px 0 0; }
+  @media (max-width: 620px){ .ct-opts { grid-template-columns: 1fr; } }
+
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: 1fr; }
+    .col { max-width: 700px; margin-inline: auto; }
+    .desk { position: static; height: 78vh; border-left: none; border-top: 1px solid #000; }
+  }
+  @media (max-width: 560px) { .desk { height: 70vh; } }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  /* ---------- Welcome to Macintosh: boot splash / loading indicator ---------- */
+  #boot { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+    background-color: #8a8a8a; background-image: radial-gradient(rgba(255,255,255,.5) .5px, transparent .9px); background-size: 3px 3px; }
+  #boot.done { animation: bootOut .35s steps(4) forwards; }
+  @keyframes bootOut { to { opacity: 0; visibility: hidden; } }
+  .boot-card { background: #fff; border: 1px solid #000; border-radius: 6px; box-shadow: 2px 2px 0 rgba(0,0,0,.45);
+    width: min(320px, 82vw); padding: 24px 26px 22px; display: flex; flex-direction: column; align-items: center; gap: 13px; }
+  .boot-mac { width: 42px; height: 50px; display: block; }
+  .boot-welcome { font-family: var(--ff-pixel); font-size: 1.18rem; color: #111; letter-spacing: .01em; text-align: center; }
+  .boot-prog { width: 192px; height: 11px; border: 1px solid #000; border-radius: 6px; background: #fff; overflow: hidden; }
+  .boot-prog > i { display: block; height: 100%; width: 0; background-image: repeating-linear-gradient(45deg, #111 0 3px, #808080 3px 6px); animation: bootFill .9s steps(18) forwards; }
+  @keyframes bootFill { to { width: 100%; } }
+  @media (prefers-reduced-motion: reduce){ #boot { display: none; } }
+</style>
+
+<div id="boot" aria-hidden="true">
+  <div class="boot-card">
+    <svg class="boot-mac" viewBox="0 0 40 50" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="3" y="2" width="34" height="38" rx="3" fill="#fff" stroke="#000" stroke-width="2"/>
+      <rect x="7.5" y="6.5" width="25" height="19" rx="1.5" fill="#fff" stroke="#000" stroke-width="1.4"/>
+      <rect x="13" y="12" width="2.6" height="4.2" rx=".6" fill="#000"/>
+      <rect x="24.4" y="12" width="2.6" height="4.2" rx=".6" fill="#000"/>
+      <path d="M13.4 19.4 Q20 24.4 26.6 19.4" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="20.5" y="30.5" width="12.5" height="2.6" rx="1.3" fill="#000"/>
+      <rect x="7" y="35" width="7.5" height="2.4" rx="1.1" fill="#000"/>
+    </svg>
+    <div class="boot-welcome">Welcome to Macintosh</div>
+    <div class="boot-prog"><i></i></div>
+  </div>
+</div>
+<div class="shell reveal boot">
+  <div class="col">
+    <figure class="photo"><img src="assets/photo-sit.jpg" alt="Janet Gonzales" width="440" height="352"></figure>
+
+    <div class="hero">
+      <h1>I design it, build it, and <em>get it live.</em></h1>
+    </div>
+
+    <div class="about">
+      <p class="lede">Hi, I'm <span class="hl">Janet Gonzales</span>, <span class="hl">a designer who ships</span>. I take brands, websites and products from first sketch to something real and live. My toolkit includes low-code builders like Webflow, Squarespace and WordPress, designs in Figma and custom code. I've also designed, built and launched my own app on iOS and Android. The people I work with, founders, teams and agencies, come to me to make the complicated feel effortless.</p>
+      <ul class="bio-meta"><li><svg class="bm-ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M152,112a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h32A8,8,0,0,1,152,112Zm80-40V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V72A16,16,0,0,1,40,56H80V48a24,24,0,0,1,24-24h48a24,24,0,0,1,24,24v8h40A16,16,0,0,1,232,72ZM96,56h64V48a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8Zm120,57.61V72H40v41.61A184,184,0,0,0,128,136,184,184,0,0,0,216,113.61Z"/></svg>Fractional Designer</li><li><svg class="bm-ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M64.12,147.8a4,4,0,0,1-4,4.2H16a8,8,0,0,1-7.8-6.17,8.35,8.35,0,0,1,1.62-6.93A67.79,67.79,0,0,1,37,117.51a40,40,0,1,1,66.46-35.8,3.94,3.94,0,0,1-2.27,4.18A64.08,64.08,0,0,0,64,144C64,145.28,64,146.54,64.12,147.8Zm182-8.91A67.76,67.76,0,0,0,219,117.51a40,40,0,1,0-66.46-35.8,3.94,3.94,0,0,0,2.27,4.18A64.08,64.08,0,0,1,192,144c0,1.28,0,2.54-.12,3.8a4,4,0,0,0,4,4.2H240a8,8,0,0,0,7.8-6.17A8.33,8.33,0,0,0,246.17,138.89Zm-89,43.18a48,48,0,1,0-58.37,0A72.13,72.13,0,0,0,65.07,212,8,8,0,0,0,72,224H184a8,8,0,0,0,6.93-12A72.15,72.15,0,0,0,157.19,182.07Z"/></svg>Secretary, <a class="hl lede-link" href="https://www.aigapdx.org" target="_blank" rel="noopener">AIGA Portland</a></li><li><svg class="bm-ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M251.34,112,183.88,44.08a96.1,96.1,0,0,0-135.77,0l-.09.09L34.25,58.4A8,8,0,0,0,45.74,69.53L59.47,55.35a79.92,79.92,0,0,1,18.71-13.9L124.68,88l-96,96a16,16,0,0,0,0,22.63l20.69,20.69a16,16,0,0,0,22.63,0l96-96,32,32a16,16,0,0,0,22.63,0l28.69-28.69A16,16,0,0,0,251.34,112Zm-89,2.33L140,136.67,119.31,116l22.35-22.35a8,8,0,0,0,0-11.32L94.32,35a80,80,0,0,1,78.23,20.41l44.22,44.51L188,128.66l-14.34-14.34A8,8,0,0,0,162.34,114.32Zm49,37.66-12-12L228,111.25l12,12Z"/></svg>Currently building <a class="hl lede-link" href="https://www.getwildnotes.com" target="_blank" rel="noopener">Wild Notes</a></li></ul>
+    </div>
+
+    <div class="svc" aria-label="Services">
+      <h2 class="svc-title">Some of the work I do</h2>
+      <details>
+        <summary><span class="num">01</span><span class="nm">Brand Identity</span><span class="sign" aria-hidden="true"></span></summary>
+        <p class="exp">A brand with a real point of view, not just a logo. I'll craft the mark, type, color and the system that holds it all together, so you show up bold and unmistakably you, everywhere.</p>
+      </details>
+      <details>
+        <summary><span class="num">02</span><span class="nm">UX Design</span><span class="sign" aria-hidden="true"></span></summary>
+        <p class="exp">My happy place. I bring clarity to complex problems, turning tangled products into bold, user-first experiences, from research and flows to wireframes and prototypes people actually get.</p>
+      </details>
+      <details>
+        <summary><span class="num">03</span><span class="nm">Web Design</span><span class="sign" aria-hidden="true"></span></summary>
+        <p class="exp">Sites that look sharp and actually convert. I design and build them in Webflow or Squarespace, responsive and CMS-driven, so your team can keep things fresh long after I'm gone, these days I even open my own pull requests.</p>
+      </details>
+      <details>
+        <summary><span class="num">04</span><span class="nm">Graphic Design</span><span class="sign" aria-hidden="true"></span></summary>
+        <p class="exp">Decks, one-pagers, social and print that keep your brand looking and sounding like itself everywhere it shows up.</p>
+      </details>
+      <details>
+        <summary><span class="num">05</span><span class="nm">Pitch Decks</span><span class="sign" aria-hidden="true"></span></summary>
+        <p class="exp">Investor and sales decks that tell a tight story and look the part when it counts. Let's make them remember you.</p>
+      </details>
+    </div>
+
+    <div class="contact">
+      <h2>Let's bring your <em>bold vision</em> to life.</h2>
+      <div class="ctarow">
+        <a class="btn primary" href="https://calendly.com/janet-gonzales/meet-with-janet" target="_blank" rel="noopener">Book a call</a>
+      </div>
+      <div class="socials">
+        <a href="https://www.instagram.com/janet.ux" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40Zm-12-100a12,12,0,1,1-12-12A12,12,0,0,1,204,76Z"/></svg></a>
+        <a href="https://www.linkedin.com/company/janet-ux/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M216,24H40A16,16,0,0,0,24,40V216a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V40A16,16,0,0,0,216,24Zm0,192H40V40H216V216ZM96,112v64a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0Zm88,28v36a8,8,0,0,1-16,0V140a20,20,0,0,0-40,0v36a8,8,0,0,1-16,0V112a8,8,0,0,1,15.79-1.78A36,36,0,0,1,184,140ZM100,84A12,12,0,1,1,88,72,12,12,0,0,1,100,84Z"/></svg></a>
+        <a href="mailto:janet@gonzales.com" aria-label="Email"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19Z"/></svg></a>
+      </div>
+    </div>
+
+    <footer class="sig">© 2026 Janet UX, all rights reserved</footer>
+  </div>
+
+  <div class="desk" id="desk" aria-label="Selected work, as a vintage desktop">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="i-desk" viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1.6"/><rect x="11" y="3" width="6" height="6" rx="1.6"/><rect x="3" y="11" width="6" height="6" rx="1.6"/><rect x="11" y="11" width="6" height="6" rx="1.6"/></symbol>
+      <symbol id="i-brand" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2.3"/><path d="M8 12.4 14.6 5.8"/><circle cx="15.6" cy="4.8" r="1.7"/></symbol>
+      <symbol id="i-web" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.5 2 2.5 12 0 14M10 3c-2.5 2-2.5 12 0 14"/></symbol>
+      <symbol id="i-ux" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="14" height="13" rx="1.6"/><path d="M3 7.5h14"/><path d="M6 11h5"/><path d="M6 13.5h3"/></symbol>
+      <symbol id="i-build" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 6 3.5 10l4 4"/><path d="M12.5 6l4 4-4 4"/></symbol>
+      <symbol id="i-words" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h12v8H9l-3.6 3v-3H4z"/><path d="M7 9h6M7 11.5h3.5"/></symbol>
+      <symbol id="i-play" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2.5l1.5 4.3 4.5.2-3.5 2.8 1.2 4.4L10 11.8l-3.7 2.4 1.2-4.4L4 7l4.5-.2z"/></symbol>
+      <symbol id="i-star" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2c.35 3 1.3 3.95 4 4-2.7.05-3.65 1-4 4-.35-3-1.3-3.95-4-4 2.7-.05 3.65-1 4-4z"/><path d="M15.5 11c.2 1.6.7 2.1 2.3 2.3-1.6.2-2.1.7-2.3 2.3-.2-1.6-.7-2.1-2.3-2.3 1.6-.2 2.1-.7 2.3-2.3z"/></symbol>
+      <symbol id="i-list" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7.5 5.5h9M7.5 10h9M7.5 14.5h9"/><circle cx="4" cy="5.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="14.5" r="1.1" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 20 20" fill="currentColor"><path d="M11.4 2 4.5 11.2h4.1L8 18l7.3-9.6h-4.3z"/></symbol>
+      <symbol id="i-full" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5V4h3.5M16 7.5V4h-3.5M4 12.5V16h3.5M16 12.5V16h-3.5"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5 10 8.5l4 4"/></symbol>
+      <symbol id="i-mac" viewBox="0 0 38 38"><rect x="7" y="4" width="24" height="28" rx="2.5" fill="#e8e8e8" stroke="#141414" stroke-width="1.6"/><rect x="10.5" y="7.5" width="17" height="12.5" rx="1" fill="#141414"/><rect x="12" y="9" width="14" height="9.5" fill="#8fae90"/><rect x="11" y="24" width="10" height="2.6" rx="1.3" fill="#141414"/><circle cx="25.5" cy="25.3" r="1.5" fill="#141414"/></symbol>
+      <symbol id="i-letter" viewBox="0 0 38 38"><rect x="5" y="9" width="28" height="20" rx="1.8" fill="#f4f4f4" stroke="#141414" stroke-width="1.6"/><path d="M6.5 11 19 21 31.5 11" fill="none" stroke="#141414" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    </svg>
+
+    <div class="menubar">
+      <svg class="mb-ico" aria-hidden="true"><use href="#i-bolt"/></svg>
+      <span class="bm">Janet UX</span>
+      <span class="m-opt">File</span><span class="m-opt">Edit</span><span class="m-opt">View</span><span class="m-opt">Special</span>
+      <span class="spacer"></span>
+      <span class="clock" id="deskClock">Desk</span>
+    </div>
+
+    <div class="plane" id="plane"></div>
+
+    <div class="deskicons" aria-label="Desktop">
+      <button class="dicon" type="button" data-info="about"><svg class="di" aria-hidden="true"><use href="#i-mac"/></svg><span class="dlabel">About</span></button>
+      <button class="dicon" type="button" data-info="contact"><svg class="di" aria-hidden="true"><use href="#i-letter"/></svg><span class="dlabel">Contact</span></button>
+    </div>
+
+    <div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-label="Case study">
+      <div class="rd-tb"><span class="box" id="rdClose" role="button" tabindex="0" aria-label="Close"></span><span class="rd-ttl" id="rdTitle"></span><span class="box zoom" aria-hidden="true"></span></div>
+      <div class="rd-scroll" id="rdScroll"></div>
+      <div class="rd-foot"><button id="rdCloseBtn" type="button">✕ Close</button><button id="rdPrev" type="button">‹ Prev</button><span class="count" id="rdCount"></span><button id="rdNext" type="button">Next ›</button></div>
+    </div>
+
+    <div class="menu" id="menu" hidden role="menu" aria-label="Switch section">
+      <button data-f="featured" data-key="f" role="menuitem" aria-current="true"><svg class="ico"><use href="#i-star"/></svg><span class="lbl">Featured</span><span class="kbd">F</span></button>
+      <button data-f="all" data-key="o" role="menuitem"><svg class="ico"><use href="#i-desk"/></svg><span class="lbl">All work</span><span class="kbd">O</span></button>
+      <button data-f="Brand" data-key="b" role="menuitem"><svg class="ico"><use href="#i-brand"/></svg><span class="lbl">Brand</span><span class="kbd">B</span></button>
+      <button data-f="Web" data-key="w" role="menuitem"><svg class="ico"><use href="#i-web"/></svg><span class="lbl">Web</span><span class="kbd">W</span></button>
+      <button data-f="UX" data-key="u" role="menuitem"><svg class="ico"><use href="#i-ux"/></svg><span class="lbl">UX</span><span class="kbd">U</span></button>
+      <button data-f="Build" data-key="d" role="menuitem"><svg class="ico"><use href="#i-build"/></svg><span class="lbl">Build</span><span class="kbd">D</span></button>
+      <div class="sep"></div>
+      <button data-f="words" data-key="k" role="menuitem"><svg class="ico"><use href="#i-words"/></svg><span class="lbl">Kind words</span><span class="kbd">K</span></button>
+      <button data-f="play" data-key="p" role="menuitem"><svg class="ico"><use href="#i-play"/></svg><span class="lbl">Play</span><span class="kbd">P</span></button>
+      <div class="sep"></div>
+      <button data-f="list" data-key="l" role="menuitem"><svg class="ico"><use href="#i-list"/></svg><span class="lbl">List view</span><span class="kbd">L</span></button>
+    </div>
+
+    <div class="strip" role="toolbar" aria-label="Desk controls">
+      <button id="filterBtn" aria-haspopup="menu" aria-expanded="false"><svg class="ico" id="filterIco"><use href="#i-desk"/></svg><span id="filterLabel">Desk</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+      <span class="div"></span>
+      <button id="fsBtn" aria-label="Full screen"><svg class="ico"><use href="#i-full"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var WORK = [
+    { ttl:"KERI Suite Knowledge Base", tags:"UX Brand Build", img:"assets/kskb-cover.jpg", ar:"3/2", role:"UX · Brand · Front-end build",
+      meta:{ client:"KERI Suite Knowledge Base", services:"UX · Brand · Front-end build", built:"HTML, CSS & JS", partner:"with Mark Scott" },
+      summary:"I fell in love with KERI while designing with GLEIF, but I could have never gotten up to speed without help from Phil Feairheller, Kevin Griffin and Sam Smith. When I worked with Mark to re-design the Knowledge Base, I kept this in mind, how can we keep people in the loop on all things KERI but make sure it works for anyone from beginners to advanced learners?",
+      sections:[
+        {h:"Everyone wants to learn KERI. Few know where to start.", p:[
+          "KERI is so cool, but getting up to speed is hard. There’s no obvious first step, and it’s tough to tell where to begin.",
+          "I’ve seen this from every side. Developers want the repo and the spec, newcomers want to know what KERI even is, and people in government want to know whether it’s real and who’s using it. We needed a knowledge base that kept all of this in mind.",
+          "After years of explaining KERI to very different people, I noticed the questions were nearly always the same: Where do I start? Who is this for? Can I trust it? What’s happening now? **Mark brought this to me with the goal of presenting at IIW and at the time it was just days away, so factoring timeline into the project, I thought persona-based routing could make sense.**"
+        ]},
+        {h:"UX in a tight timeline", p:[
+          "The redesign happened in about two days, so I did not have time to conduct research. Instead, I leaned on UX principles that are already well tested and checked every change against them:",
+          "**Ask who they are, don't guess.** Picking a persona rewrites the page for that reader. (Personas, Alan Cooper)",
+          "**Lead with what helps someone decide.** Item pages open with who a source is for and how far to trust it. (Information scent, Pirolli and Card)",
+          "**Same content, better order.** Nothing was removed; the full tables and filters sit one click deeper. (Progressive disclosure)",
+          "**Recognition over recall.** Search on every page, plus Browse your way for people who don't know what to type. (Nielsen's heuristics)"
+        ], img:"assets/kskb-principles.mp4"},
+        {h:"Meet every reader at their level", p:[
+          "I designed for ten personas, from Newcomer to Researcher, each built around the question I'd heard them ask. Choosing one in “I'm reading as a…” rewrites the home page for that reader: their own Start here, The Latest for their role, and a slow, staggered fade so they can see what changed.",
+          "Every card also says how in-depth it is, so a newcomer can tell at a glance whether something is a friendly introduction or a technical spec."
+        ], img:"assets/kskb-persona.gif"},
+        {h:"Search that pulls from across KERI", p:"I put search in the top bar of every page, so it’s easy for people to pick up where they started on an old article or search something new. The search is also grouped into topics and roles so that you have a few different ways to search for KERI materials.", img:"assets/kskb-browse.jpg"},
+        {h:"One brand system, from site to slides", p:"I also made a new wordmark and a 16-page brand and style guide covering color, type, components, voice and copy rules, so the site, the IIW43 deck and the launch graphics all read as one system.", img:"assets/kskb-styleguide.webp"},
+        {h:"The results", quotes:[{q:"Janet took a working knowledge base that looked like a spreadsheet and, in two days, gave it a design people want to read. kskb.dev reads the way it does because of her.", src:"Mark Scott, Curator · KERI Suite Knowledge Base"}], p:[
+          "I didn't hand off a mockup. Mark and I built the redesign together in HTML, CSS and JavaScript and shipped it to **kskb.dev** through a series of reviewed pull requests, with all of his curation, data and deep links untouched.",
+          "A newcomer now lands on a page that asks who they are, a developer gets search everywhere and item pages that lead with trust, and someone curious from government can see what's happening in KERI without digging. I'm so thankful to Mark for letting me help build it."
+        ]}
+      ], proc:"brand", featured:true, fx:24,fy:36, x:26,y:32,w:270,r:-2,d:0 },
+    { ttl:"Copilot", tags:"UX", img:"assets/copilot-cover.jpg", ar:"16/11", role:"UX · AI product · NICE CXone",
+      meta:{ client:"NICE CXone", services:"UX · AI product design", timeline:"2023 to present" },
+      summary:"I've been the designer on Copilot since 2023. It's an AI companion for contact-center agents, and it's taught me more about designing for AI than anything else I've worked on.",
+      sections:[
+        {h:"How do you help an agent without slowing them down?", p:[
+          "Contact-center agents have one of the hardest jobs out there. A customer is on the line, three or four other apps are open, and the answer they need is buried in a knowledge base somewhere. NICE's own research found that most agents navigate 3 to 8 apps just to piece together one customer view.",
+          "Copilot for Agents was NICE's answer: an AI companion that listens alongside the agent and brings them knowledge, summaries and next steps in real time. But the agents are a varied group, some in a role for years, others brand new, many in regulated industries like banking and healthcare, and a lot of them were already skeptical of AI.",
+          "So the real question wasn't what the AI could do. It was **what an agent could actually use, mid-conversation, without it becoming one more thing to manage.**"
+        ]},
+        {h:"Research that was never on the plan", p:[
+          "Here's something I'm really proud of: research was never on the plan. Nobody asked for it, and it wasn't in our sprints. But I didn't want to ship AI features based on guesses, so I started requesting research myself, running concept tests with UX researcher Serena Yang and running my own when she wasn't available, all on a tight timeline.",
+          "Across five rounds and **108 agent sessions**, a few things came up again and again:",
+          "**Agents want help, not a babysitter.** “AI is usually impersonal but this felt very personal and useful for the customer.”",
+          "**They need to know where an answer came from.** Sentiment without a reason made agents worry about their performance and question its accuracy.",
+          "**Nobody wants AI talking to their customer for them.** Everyone could send a knowledge-base answer, but many were wary of anything that sent instantly.",
+          "**Time is everything.** “Most call centers never give you the time” for detailed feedback, so anything extra had to take one tap.",
+          "Learning how AI works under the hood wasn't part of my role, but I took two Oracle AI courses so I could have honest conversations with my PMs about trade-offs: what AI is genuinely good at, where it isn't, and where the agent should always have the final say."
+        ], img:"assets/copilot-research.jpg"},
+        {h:"Break through the platform's limits", p:[
+          "Early on, Copilot's cards were built with Microsoft Adaptive Cards, which came with real limits. The biggest was forms: they were hard to submit and just as hard to cancel, which left decision trees and process automation stuck. Other people had given up on it.",
+          "I know my way around HTML and CSS, so I went digging, through Stack Overflow, the docs and a lot of trial and error, until I found a way to make submit and cancel work. That unblocked decision trees and process automation for the first time, and it's what makes guided workflows possible today."
+        ], img:"assets/copilot-workflows.mp4"},
+        {h:"Earn trust before asking for it", p:[
+          "AI skepticism came up in our very first round of research, and it shaped everything. Agents had seen what tools like ChatGPT could do, and what they got wrong. So every card in Copilot has to show its work.",
+          "Take sentiment. The business loved it, but agents told us it made them anxious, and they didn't know what was driving it. So instead of a constant score, sentiment only updates when it changes, and it always says why.",
+          "Knowledge answers got the same treatment: every answer says whether it's the exact text from the knowledge base or written by Copilot, with numbered sources an agent can check in one click. Policy language, prices and legal terms always stay verbatim, because a wrong paraphrase of a policy is worse than a slightly stiff answer."
+        ], img:"assets/copilot-kb.jpg"},
+        {h:"Know when to ask first", p:[
+          "When Copilot isn't sure what the agent needs, it asks first. Context confirmation restates the situation in plain words before Copilot answers, a circuit breaker for risky moments, not a step on every question.",
+          "The trade-off: asking before answering adds a beat. We kept it for the moments where a wrong answer costs the most, like refunds and replacements, and let routine questions flow straight through."
+        ], img:"assets/copilot-context.mp4"},
+        {h:"Keep the agent in charge", p:[
+          "Agents are juggling a customer, other apps and sometimes a second conversation, so Copilot fits into their flow instead of interrupting it. Everything lives in one App Space panel: a summary of the customer's journey, what they tried in self-service, what the last agent did, sentiment, and the knowledge they need right now.",
+          "Feedback had to be just as light. We tested a like and dislike with 18 agents and they got it instantly. Then we A/B tested a timer on feedback with 40 agents, and the answer was a clear no: **“It felt like an exam.”** So detailed feedback stays optional, one tap on the knowledge card."
+        ], img:"assets/copilot-workspace.mp4"},
+        {h:"The results", stats:[
+            {n:"90–94%", l:"less after-call work (Maps Credit Union)"},
+            {n:"+21.6%", l:"more calls per agent, per hour"},
+            {n:"€2M / yr", l:"saved on complex requests (Essent)"},
+            {n:"108", l:"agent research sessions, 5 rounds"}
+          ],
+          quotes:[
+            {q:"Her dedication to the user experience is evident in the way Copilot has been designed for the user base.", src:"Reid Benes, VP of Design + UX · NICE CXone"}
+          ],
+          p:[
+          "Copilot for Agents is live in NICE CXone today, and it's been exciting to watch it grow from those first Adaptive Card concepts into a core part of the platform.",
+          "NICE reports that Maps Credit Union saw **90 to 94% less after-call work** and **21.6% more calls handled per agent per hour**. Itaú saw **15% faster handle time** across a 4,500-agent operation, and Copilot helped Essent save **€2M a year** on complex requests. At one global hospitality brand, it transformed knowledge access for more than **550 agents**.",
+          "Copilot also won a 2024 BIG Innovation Award for AI Excellence and a 2024 AI Breakthrough Award. Looking back, the biggest thing I've learned is that designing for AI is as much about saying what it shouldn't do as what it can."
+        ]}
+      ], featured:true, fx:50,fy:28, x:61,y:27,w:318,r:1,d:.3 },
+    { ttl:"Digital Trust Foundry", tags:"Brand Web", img:"assets/dtf-cover.jpg", ar:"1.94", role:"Brand + Web · Digital Trust Foundry",
+      meta:{ client:"Digital Trust Foundry", services:"Brand Identity · Web Design", timeline:"8 Weeks", built:"Squarespace" },
+      summary:"A brand and website I built from scratch for a company making digital trust provable, so enterprise buyers actually get it.",
+      pull:"Trust is invisible until it breaks. My whole job was making something this technical feel clear, credible, and honestly kind of exciting.",
+      sections:[
+        {h:"A brand from scratch", img:"assets/dtf-brand.jpg", p:"The identity had to feel secure, precise and modern, confident enough to sell infrastructure to enterprise buyers. I went near-black with a single sharp lime accent (Proof Lime), saved for the thing that matters most, and an **impossible-triangle mark** for non-repudiable trust that holds up from favicon to pitch deck."},
+        {h:"A system, not just a logo", imgfull:"assets/dtf-brand-board.jpg", p:"The mark only works if everything around it agrees. I built the full system: the lockup, a near-black-to-graphite stack with Proof Lime kept in reserve, app icons, and a line to lead with, **“Trust that can't be shaken.”** Non-repudiable isn't only the product, it's the feeling the identity has to carry on every surface."},
+        {h:"A picture for an invisible idea", imgfull:"assets/dtf-imagery.jpg", p:"Digital trust is abstract, so I made the imagery do the concrete work: a whole world of actors, people, machines, vendors, wired into one network, each node carrying its own self-verifying identity. It turns “trust infrastructure” into something a buyer can hold in their head, and I ran it through the whole site so the idea stays consistent from the hero down to the fine print."},
+        {h:"Lead with the problem, not the cryptography", imgfull:"assets/dtf2.jpg", p:["The site opens on the stakes in plain language, so a buyer with no cryptography background still gets it: most breaches start with impersonation at the moment of action. A step-by-step walkthrough shows exactly how a key compromise plays out, and how the system locks the attacker back out.","Only then does the page move to the fix, verifiable trust, so the risk lands first."], trade:"Walking through the risk before the solution makes the page longer, but enterprise buyers won’t trust a fix until they feel the problem. Worth every extra scroll."},
+        {h:"Make the fix feel real", imgfull:"assets/dtf-site.jpg", p:"Abstract ideas don’t close deals, so I showed “every actor carries a self-verifying identity” as something you can touch: a believable $12.5M wire-transfer confirmation. You get to watch trust being proven at the exact moment it matters."}
+      ], proc:"combined", scroll:"assets/dtf-full.jpg", featured:true, fx:36,fy:56, x:87,y:18,w:118,r:-3,d:.5 },
+    { ttl:"Clara", tags:"UX", img:"assets/clara-cover.jpg", ar:"2/1", role:"UX · iOS & web · Clara",
+      meta:{ client:"Clara", services:"UX · iOS & web · UI kit", partner:"freelance, with Huzzah Studio" },
+      summary:"Most dating apps want you to keep swiping. Clara asks you to stop and think. I designed both sides of this mindful-dating journal, a reflective tool for daters and a way in for matchmakers, as a freelance UX designer.",
+      sections:[
+        {h:"Why do I keep dating the same person?", p:[
+          "Clara started with founder Jillian's own story. After a hard breakup, she lost faith in her ability to choose healthy relationships, so she raised money and built the tool she wished she'd had.",
+          "Through monthly calls with daters and matchmakers, she kept hearing the same thing: people were stuck in the same patterns, swiping and dating with no real sense of what was working. Matchmakers had the opposite problem, they wanted more intentional daters to introduce to their clients.",
+          "**Clara isn't a dating app. It's everything that happens after the match.** I designed both sides and built the Clara UI kit, so the iOS app, the web app and Clara Open all feel like one warm, encouraging brand. Dating is hard enough, the app shouldn't feel like a chore."
+        ]},
+        {h:"Give every prospect a home", img:"assets/clara-roster.mp4", p:[
+          "Daters told Jillian they were keeping track of matches in phone notes and spreadsheets. So in Clara, every person gets a prospect card with a photo, notes and a status, and every date gets logged alongside them. The home screen keeps you honest with three numbers: days since your last date, dates logged and your average date score.",
+          "I loved the sports theme here, your roster has Tryouts, Lineup and Special Teams, plus Friendlies and Cut for people you've moved on from. Cutting someone doesn't delete them, so you can still learn from their history.",
+          "The trade-off: playful labels are fun, but not as obvious as plain words. Jillian's fix was perfect, every status comes with a one-line description right where you pick it."
+        ]},
+        {h:"Make time to pause", img:"assets/clara-vibe.mp4", p:[
+          "Logging a date happens one question per screen, with a progress bar and a Do this later always there. A dating journal should never feel like homework.",
+          "Then comes the pause: a quick vibe check of ten yes/no questions you answer with your gut. Did you feel safe? Did you feel respected? Did you leave anxious about whether they'd call? After the third date, Clara asks you to recategorize that prospect, so you decide on purpose instead of just drifting.",
+          "The trade-off: yes/no questions are quick but can't capture nuance. We chose quick, a pause people actually take beats a perfect questionnaire they skip, and the mood slider and notes leave room for everything in between."
+        ]},
+        {h:"Clara Open, a way in for matchmakers", carousel:{ ar:"1143/1400", bg:"#ffffff", slides:["assets/clara-open-1.jpg","assets/clara-open-2.jpg","assets/clara-open-3.jpg"] }, p:[
+          "Reflection goes further with a little outside help. Clara Open lets daters open their profile to professional matchmakers, and it all starts with consent: a toggle on your Clara Card that says, in plain words, that you're okay sharing it.",
+          "Matchmakers apply to become partners, preview the database with details locked, then search and filter and request an interview right from a bio, with Clara Concierge handling coordination so nobody misses a call. Matchmakers wanted to reach out directly; daters needed to feel safe, so contact stays private until they say yes. Since matchmakers work at a desk, Clara Open is web-first while daters stay mobile-first."
+        ]},
+        {h:"The results", img:"assets/clara2.jpg",
+          stats:[
+            {n:"4.4 ★", l:"App Store rating", href:"https://apps.apple.com/us/app/clara-for-daters/id1667355360"},
+            {n:"126", l:"ratings and climbing", href:"https://apps.apple.com/us/app/clara-for-daters/id1667355360"}
+          ],
+          quotes:[
+            {q:"Took the guess-work out of dating apps", src:"LA Magazine", href:"https://lamag.com/style/how-a-local-female-exec-took-the-guess-work-out-of-dating-apps"},
+            {q:"Empowering daters after the match", src:"The GDI Podcast", href:"https://www.globaldatinginsights.com/news/the-gdi-podcast-clara-for-daters-empowering-daters-after-the-match/"}
+          ],
+          p:[
+          "**Clara for Daters is live on the App Store**, and reviewers are talking about exactly what we designed for: finally ditching the dating spreadsheet, and questions that push them to be honest with themselves.",
+          "It's been featured in **LA Magazine** and on **The GDI Podcast**, and it's been so fun to watch it keep growing. I'm grateful to Jillian, Sarah and Kara for trusting me with something this personal."
+        ]}
+      ], featured:true, fx:17,fy:64, x:14,y:47,w:116,r:-2,d:.9 },
+    { ttl:"Wild Notes", tags:"UX Brand Build", img:"assets/wn-cover.jpg", ar:"16/11", role:"Product · Brand · iOS & Android · Solo",
+      meta:{ client:"Wild Notes — my own product", services:"Product · Brand · iOS & Android build", timeline:"2025" },
+      summary:"Wild Notes is the product I'm building for myself: a calm home for everything you save, screenshots, links, photos, half-thoughts, that you'll actually come back to. Not another feed that wants your attention, but a garden you tend. I designed it, branded it and built it for iOS and Android.",
+      sections:[
+        {h:"The pile I never came back to", mock:{bg:"#ECF6DB", src:"assets/wn-garden-fill.mp4"}, p:[
+          "We all save things we love, a quote, a recipe, a photo from a morning walk, and then never see them again. They scatter across the camera roll, a reading list and three other apps, quietly waiting for a second look that never comes.",
+          "I had my own version of this pile, over a thousand screenshots deep, and I was tired of apps that “fixed” it by turning saving into one more thing to keep up with. So I made one calm place for all of it, a garden everything you save is planted in, instead of a pile you avoid."
+        ]},
+        {h:"An intentional scroll", p:[
+          "There's a bigger pattern underneath the pile. All of us spend hours a day scrolling feeds built to never end, and most of us put the phone down feeling worse than when we picked it up. The problem isn't that we scroll. It's that nothing is ever designed to let us stop.",
+          "So the question that shaped Wild Notes wasn't how to get people to scroll less. It was: **what if the scroll were intentional?** A feed with an end, made only of the things you chose to keep, that hands the day back when you're done instead of quietly taking more of it."
+        ], refs:[
+          {t:"Pew Research Center — about half of US adults say they spend too much time on their phone (2026)", url:"https://www.pewresearch.org/short-reads/2026/09/01/about-half-of-americans-say-they-spend-too-much-time-on-their-smartphone/"},
+          {t:"Lukoff et al. — what makes smartphone use meaningful, or meaningless (2018)", url:"https://faculty.washington.edu/alexisr/meaninglessPhoneUse.pdf"},
+          {t:"“The Loop and How to Break It” — infinite scroll and lost stopping cues (Uni Ulm, 2023)", url:"https://www.uni-ulm.de/fileadmin/website_uni_ulm/iui.inst.100/1-hci/hci-paper/2023/4-TheLoopAndHowToBreakIT.pdf"},
+          {t:"The regret study — the most-regretted minutes are algorithmic feeds (Fast Company, 2025)", url:"https://www.fastcompany.com/91348032/why-your-phone-habits-leave-you-feeling-so-bad"}
+        ]},
+        {h:"Analog roots", imgfull:"assets/wn-roots.jpg", p:[
+          "Before any screens, I looked at the things people return to on purpose. Digital gardening, where notes are planted, tended and grown instead of filed. Japanese gardens, calm and deliberate, with nothing competing for your attention. And Hobonichi planning culture, where an analog planner becomes a small daily joy, because you fill it with the things that actually matter to you.",
+          "The throughline was enjoyment, not retention. I wanted an app you open because it feels good, the way turning to a fresh page or watering a plant does, not because a streak is guilting you back."
+        ]},
+        {h:"The brand", imgfull:"assets/wn-idea.jpg", p:[
+          "With the research in hand, I wrote the idea down before designing a single screen: Wild Notes is an intentional space for your ideas to grow. Everything you save, notes, links, photos and files, planted in one place and grown at your own pace.",
+          "Three principles hold the whole product together, and I kept returning to them on every screen: **gardens over streams, connections over chronology, and permission to be unfinished.** A rough note is a perfectly good place to start.",
+          "I held the identity together in a brand book so it stays coherent as it grows. The next pages are its spreads."
+        ]},
+        {img:"assets/wn-logo.jpg", p:[
+          "I drew the wordmark like a sticker: Fraunces Bold Italic with wonky alternates, set in forest green under a thick white die-cut edge, finished with a single blossom, five pink petals around a poppy centre, turned fourteen degrees.",
+          "It flexes into an on-forest lockup and a soft app icon, with clear space of one “w” and a minimum size so the die-cut edge never gets muddy. It should always look hand-placed, never printed on."
+        ]},
+        {imgfull:"assets/wn-colour.jpg", p:[
+          "I started the palette on cream, not white, so every screen reads like paper. Forest green does the structural work, and the colour comes from the garden, poppy, orchid, marigold, blossom and wisteria, used as accents rather than fields.",
+          "Greens and a soft sky carry growth and calm, and a set of muted neutrals and tints handles text, borders and panels. Each swatch has exactly one job, which is what keeps a colourful system from ever feeling loud."
+        ]},
+        {imgfull:"assets/wn-type.jpg", p:[
+          "Fraunces, warm and a little literary, carries headlines and display, the warmth of a seed catalogue. DM Sans handles everything you actually tap, body, labels, buttons and metadata.",
+          "Four weights, no more, and a hard rule against a third family. It keeps the product composed as it grows, the editorial voice up top and a quiet, legible workhorse underneath."
+        ]},
+        {imgfull:"assets/wn-illus.jpg", p:[
+          "I swapped the usual folder icons for illustration. Plants are broken into a coarse dot screen and printed in brand colours on cream, like a risograph seed packet, then sit on the page as die-cut stickers with a thick white edge and a soft lift.",
+          "The rules are strict on purpose: no gradients, no glows, no mascots, and keep the dots crisp. That's what lets a playful, hand-made world still feel like one considered system."
+        ]},
+        {imgfull:"assets/wn-vocab.jpg", p:[
+          "The product speaks a little garden language, but only a little. Saves grow through stages, seedling, budding, evergreen and bloom, and live in plain-word places: just saved, later, collections, and the daily Bloomscroll.",
+          "The discipline is restraint, only three words you truly have to learn, Garden, Bloom and the Bloomscroll. Garden terms describe how something feels; plain words handle anything you tap, so it never tips into twee."
+        ]},
+        {h:"Save anything, keep everything", imgfull:"assets/wn-save.jpg", p:[
+          "Saving had to be two taps from anywhere. Share from Safari, Photos, Instagram or a PDF, pick Wild Notes, add a thought if you want, and it's planted, even offline, several things at once.",
+          "Search reads the words inside your screenshots and photos right on the phone, so you can find a recipe by a word you remember seeing. And it stays yours: everything lives on your device, no ads, no tracking, and you can export the whole thing as Markdown anytime. No lock-in, ever."
+        ]},
+        {h:"A garden you tend, not a feed", imgfull:"assets/wn-inapp.jpg", p:[
+          "The same saves can be read three ways: a Classic wiki of collections, a Web that shows what links to what, and an illustrated Garden where each collection is a plant that grows as it fills and flowers when it holds a favorite, over a soft, painterly world you choose.",
+          "Underneath it's a real system, collections, links between notes, growth stages, but it reads as something alive you're caring for, not a database you maintain. Same seeds, different gardens."
+        ]},
+        {h:"Bloomscroll, a feed that ends", imgfull:"assets/wn-bloom.jpg", p:[
+          "The one feed in Wild Notes is made entirely of your own saves. Bloomscroll brings back a small, fixed number each day, you keep, add to or let go of each one, and then it tells you you're all caught up and hands the day back.",
+          "Heart something and it blooms, so it comes back more often; the rest can rest. Miss a day and your garden is exactly where you left it. It's the deliberate opposite of an infinite feed, a few quiet minutes, well spent, instead of an hour you didn't mean to give."
+        ]},
+        {h:"The site", scroll:"assets/wn-site-full.jpg", scrollurl:"getwildnotes.com", p:[
+          "The site at getwildnotes.com carries the same garden world, painterly backgrounds, the plant stickers and the calm voice, and invites people to pick a world, a blossom garden or pine woods, and join the waitlist.",
+          "Wild Notes runs on iOS and Android and is heading toward launch. It's the first thing I've designed, branded and shipped end to end, entirely on my own terms."
+        ] }
+      ], featured:true, fx:50,fy:38, x:48,y:40,w:178,r:-2,d:.35 },
+    { ttl:"IDealWALLET", tags:"UX", img:"assets/kaprion-cover.jpg", ar:"16/11", role:"UX · Digital identity · KAPRION", flat:true,
+      meta:{ client:"KAPRION Technologies", services:"UX · Digital identity", timeline:"2024 – 2026", partner:"remote" },
+      summary:"I love digital identity projects, so designing KAPRION's IDealWALLET was a dream. It holds the City of Dresden's Social Pass, with rigorous zero-trust security made simple enough for any resident to trust from the first tap.",
+      pull:"If residents can't tell where a credential came from, they won't trust it. And a pass nobody trusts doesn't get used.",
+      sections:[
+        {h:"The challenge", p:"Dresden's Social Pass is moving from a plastic card to your phone, carried by residents of every age, not security experts. The job: make zero-trust security feel familiar, without stigmatizing anyone or assuming digital literacy."},
+        {h:"Three questions, not the cryptography", p:"Residents don't need the cryptography. They need three answers: **is this real, who vouched for it, and who have I shared it with?** The fastest route there is patterns people already use, phone wallets and banking apps."},
+        {h:"A wallet everyone recognizes", imgfull:"assets/idw-scene-yellow.jpg", p:"I let credentials stack like the cards in your phone’s wallet, each in its issuer’s colors. The Social Pass sits right next to a concert ticket, so nothing singles anyone out at the museum door.", trade:"Setup asks for a physical ID card, an extra step. But it's what makes the identity trustworthy from day one, so we explained why on the screen instead of hiding it."},
+        {h:"From the issuer's form to your wallet", phones:{ bg:"#2A9D8F", slides:["assets/idw-auth.gif"] }, p:"Getting a credential means proving who you are to the issuer, and that path crosses two worlds: the city's web form and the wallet. The flow makes the crossing one unbroken line — fill the form, switch to the wallet, share only the attributes the issuer actually needs, confirm with the DI card, and the credential lands in your wallet.", trade:"The jump from the issuer's website to the wallet is where people lose the thread, so it's an explicit, labeled step — “Switch to your wallet” — not a silent redirect that leaves them wondering if anything happened."},
+        {h:"A chain of trust you can read", mock:{ bg:"#4A3E88", src:"assets/idw-roottrust.png" }, p:"This was the heart of it. Under the hood a credential is signatures and keys; on screen it reads like a story, a timeline of the real Dresden offices that vouched for it, each with a date, in plain words.", trade:"The full cryptographic detail stays one tap away, there when you want reassurance and out of the way when you're just trying to catch the tram."},
+        {h:"Every share, like a banking app", phones:{ bg:"#F9C001", slides:["assets/idw-share.gif"] }, p:"Each credential keeps its own history of who you shared it with and when, failed shares included. It works in German and English, with a big “Zurück zu Dresden.de” button back to where you started."},
+        {h:"One wallet, every credential", img:"assets/idw-scene-teal.jpg", p:"Because every credential follows one pattern, the wallet scales from the Social Pass to concert tickets and university IDs without ever teaching a new interface."},
+        {h:"The results", p:"**The Social Pass is now in pilot with the City of Dresden**, the first German city testing digital wallets for city services. Built bilingual in German and English from day one, and because every credential follows the same pattern, from a city pass to a concert ticket, it's a foundation KAPRION can build future public services on."}
+      ], featured:true, fx:80,fy:33, x:37,y:55,w:172,r:2,d:.2 },
+    { ttl:"Demo Studio", tags:"UX Build", img:"assets/cds-cover.jpg", ar:"16/11", role:"UX · Front-end build · NICE CXone",
+      meta:{ client:"NICE CXone", services:"UX · Front-end build", timeline:"Internal tool" },
+      summary:"Sales needed Copilot demos at a moment's notice. I built a tool that turns one sentence into a complete, accurate demo in about 20 seconds, one anyone at NICE can edit and present.",
+      sections:[
+        {h:"Every demo was waiting on someone", p:[
+          "Our sales reps and solution consultants show Copilot to customers all the time, and every demo was a bit of a scramble, homemade mockups in Claude, static images, or waiting for a developer to update the HTML demo.",
+          "The requests came at a moment's notice too. One time I was asked the day of to make a demo for a prospective client. We had about four hours, so I built it in Figma just so they could record a video in time. It worked, but only because I happened to be free that afternoon.",
+          "Around the same time, we were building Claude skills for just about everything. That got me thinking: what if sales could make their own demos, and actually trust them?"
+        ]},
+        {h:"One sentence in, a demo out", p:[
+          "I created a Claude skill that turns one sentence, like “a bank customer disputes a card payment she doesn't recognise,” into a complete demo in about 20 seconds. Something that used to take hours.",
+          "I also added an option to generate a demo in the moment from a customer's pain point, so when something comes up mid-meeting, the rep can show exactly what that customer cares about.",
+          "The honest trade-off: the Director wanted a JSON file you could load in, and that's what we shipped. But the editor was the real unlock. A file still needs someone who can write it; **an editor just needs someone who knows their customer.**"
+        ], img:"assets/cds-skill.mp4"},
+        {h:"From cluttered to sequential", p:[
+          "The first screen the AI generated had a lot going on, so many configurations that weren't needed, and it wasn't clear where to change the script or add the right Copilot cards.",
+          "So I made it sequential. You read the script top to bottom, in order, and see exactly which cards surface at what time, each row one click of Next. Nothing was taken away, sales just isn't inundated with options, only what they usually change (straight from our interviews) and only the Copilot tiles that actually ship."
+        ], img:"assets/cds-anatomy.mp4"},
+        {h:"Present anywhere, in any skin", p:[
+          "Presenter mode turns the demo into slides that follow the conversation, with Restart, Back, Next, a step counter and per-step notes.",
+          "Then I took it further. I researched how our Copilot panel would look inside other CCaaS platforms like Salesforce and ServiceNow, and made the skin switchable live, a sales engineer suggested putting the switch right on the bottom bar."
+        ], img:"assets/cds-present.mp4"},
+        {h:"Copilot or Agentic, the same demo", p:"Presenters can switch between Copilot and Agentic Copilot right in the demo, so a rep can show whichever product a customer is weighing without ever building it twice.", img:"assets/cds-agentic.mp4"},
+        {h:"The results", stats:[
+            {n:"~20 sec", l:"to build a demo, down from hours"},
+            {n:"One sentence", l:"in, a complete demo out"},
+            {n:"Anyone at NICE", l:"no designer or developer needed"}
+          ], quotes:[{q:"Janet has been an invaluable asset to the Agent Workstream. She's amazing to work with, and has done a wonderful job with all the work she's done, even on short notice.", src:"Chad Pritchard, Product Manager · NICE CXone"}], p:[
+          "A demo that used to take hours now takes about **20 seconds**, and the sales team can build worry-free demos without waiting on a designer or developer. It's open to anyone at NICE, and the layout adapts to whatever screen it's on, from a conference-room display to a shared laptop on a call.",
+          "One thing I didn't expect: marketing was in our first testing group, and they've been using it for screenshots in printed materials, on our website and in slide decks. It's still early, but it will likely replace the much more arduous HTML demo."
+        ], img:"assets/cds-responsive.jpg"}
+      ], featured:true, fx:58,fy:68, x:72,y:54,w:300,r:-1,d:.7 },
+    { ttl:"HealthKERI", tags:"UX", img:"assets/healthkeri-cover.jpg", ar:"4/3", role:"UX · Digital identity · healthKERI",
+      meta:{ client:"healthKERI", services:"UX · Product MVP", timeline:"2024", partner:"with CTO Phil Feairheller" },
+      summary:"Healthcare data deserves better than phishable passwords. healthKERI uses the KERI protocol to make data exchanges verifiable, and I designed the MVP administrators could actually set up, without a cryptography degree.",
+      pull:"With sensitive data, the safe path has to be the easy one.",
+      sections:[
+        {h:"Patient data deserved better than passwords", p:"Healthcare admins swap sensitive data with insurers, treatment centers and pharmacies every day, most of it protected by phishable credentials. healthKERI makes those exchanges verifiable with the KERI protocol, brilliant, but also really complex. Admins needed to set up, monitor and verify data pathways without a cryptography degree."},
+        {h:"Learn the protocol, then find the pain", p:"When I get into difficult technology, I want to know it all. I worked closely with CTO Phil Feairheller and dug through the open-source KERI docs until it clicked. Three pain points stood out: **complex multi-signature approvals, no visibility into whether data had arrived, and a painful setup process.**"},
+        {h:"Map authentication before screens", img:"assets/health2.jpg", p:"I used swimlane diagrams to map every authentication path, from single-user sign-off to multi-signature approval, so the interface matched how approvals actually move. A real-time dashboard then lets admins watch sensitive data arrive safely, backed by structured search."},
+        {h:"Make the safe path the easy one", img:"assets/health3.jpg", p:"Setting up a secure pathway was the biggest pain point, so I leaned on iconography, helper text and step-by-step validation to make it feel guided, not guessed.", trade:"Designed in about two months, the MVP focused on four essentials, the dashboard, search, credential management and guided setup, and left the rest for later."},
+        {h:"The results", quotes:[{q:"Janet has been a quick study on the challenges of UX for key management and signing. She's been invaluable in figuring out the complexities of UX for the delegated, distributed group multi-sig workflows, and is wonderful to work with.", src:"Sam Smith · HealthKERI + GLEIF"}], p:"**The MVP was built and used to raise the company's funding.** In July 2024 healthKERI launched its first proof of concept with Health Sciences South Carolina, and in fall 2025 it was selected for the **Techstars Boston** accelerator, securing healthcare data against today's threats and future ones like AI and quantum."}
+      ], proc:"ux", featured:true, fx:80,fy:67, x:94,y:44,w:146,r:3,d:1.1 },
+    { ttl:"Alphabet Workers Union", tags:"UX Web", img:"assets/awu.jpg", ar:"3/4", role:"UX research · Design",
+      meta:{ client:"Alphabet Workers Union", timeline:"Apr–Jul 2023", partner:"Auddities" },
+      summary:"I led the member research that turned a hard-to-navigate union website into a launched site with a clear path to join.",
+      sections:[
+        {h:"A fighting union, a site that wasn't helping it grow", p:"The Alphabet Workers Union brings Alphabet's full-time employees and contractors into one union, strong on advocacy, but held back by a website where the basics were hard to find: what the union had won, where your local chapter was, how to actually join. Contractors, a huge share of the workforce, didn't see themselves on it at all. I led the UX research and design, with Audrey Desler on creative direction and Madi Graham on visual and web design, toward one goal, helping the union grow."},
+        {h:"What members told us", p:[
+          "I ran a content and UX audit, then interviewed 16 new, longtime and prospective members. Three questions came up again and again: what even is a union, what does it cost me, and what has AWU actually won? People wanted concrete proof, plans, recent wins and values, and they wanted related things in one place instead of scattered across tabs.",
+          "Longtime members wanted the wins and press celebrated; newcomers wanted the basics in plain language; and contractors didn't see themselves anywhere, even though the union is built for them too. That gap became the thing to design against."
+        ]},
+        {h:"A clearer way in, page by page", img:"assets/awu2.jpg", p:[
+          "I rebuilt the paths members actually use. A new About Us leads with the union's mission and exactly who it's for. Find Your Chapter puts every local in one list, so you can find and reach yours in a step instead of a scavenger hunt.",
+          "Wins and press coverage moved to the front, because that's what people share when they're talking a coworker into joining, and related tools were consolidated so nothing useful stays buried."
+        ]},
+        {h:"Transparency, without oversharing", img:"assets/awu3.jpg", p:"Members wanted to see the union's wins and its official documents; the board needed some of that kept private. A New Member Resources page threaded the needle, public proof and a plain-language welcome up top, sensitive documents gated to members, so the union could be open without oversharing. Contractors were featured across it, and in testing.", trade:"Gating documents protects the union, but every gate is a small barrier for a curious prospect. We kept the gate only where it had to be, and led with what could safely be shown."},
+        {h:"A site that points people toward action", stats:[
+            {n:"90%", l:"found the union's wins in testing"},
+            {n:"100%", l:"found how to join"},
+            {n:"80%", l:"found their local chapter"}
+          ], p:"In usability testing the redesign roughly doubled task success, up from about half of members completing the same tasks before. Not everything shipped, the join form still needs an overhaul for contractors, and that's openly on the list, but AWU launched a site that answers members' first questions and makes joining feel possible."}
+      ], proc:"ux", scroll:"assets/awu-full.jpg", x:28,y:75,w:126,r:-4,d:.5 },
+    { ttl:"UAW CMGE", tags:"UX Web", img:"assets/uaw-cover.jpg", ar:"16/9", role:"UX · Web design · UAW CMGE",
+      meta:{ client:"UAW / CMGE", timeline:"8 weeks", built:"WordPress + Elementor", partner:"Auddities (brand)" },
+      summary:"I took a green-jobs program’s dense, important information and turned it into clear, scannable pages people can actually use.",
+      pull:"They had so much good to say. My whole job was making it findable.",
+      sections:[
+        {h:"A lot to say, hard to find", p:"UAW’s Center for Manufacturing a Green Economy helps companies build an electrified future, and they had pages of programs, training and support to explain. I took UX and web design in Elementor while Auddities led brand, keeping the existing logo and staying inside the client’s colors."},
+        {h:"Turn dense programs into cards people scan", img:"assets/uaw-stats.jpg", p:"The real win here was structure. I broke big blocks of program copy into clean, scannable card grids, each topic in its own tile with a clear next step, from the 90-hour training modules to the services for growing companies. Same information, a fraction of the effort to read.", trade:"Cards mean less copy per topic, so some detail moves to secondary pages, but people actually find what they came for instead of bouncing off a wall of text."},
+        {h:"Put the proof up front", img:"assets/uaw3.jpg", p:"CMGE had strong, evidence-based numbers buried in paragraphs, so I lifted them into a short impact band: a **50% drop in turnover** with labour-management partnerships, **$6 back for every $1** spent on health and safety, **2× the retention** with real training. The case for taking the high road, in three figures instead of three pages."},
+        {h:"Works on the phone, where people actually look", img:"assets/uaw.jpg", p:"Most people meet CMGE on a phone, an organiser between shifts, an employer on the go, so every card grid had to collapse to one clean, scannable column. The programs, the training modules and the impact numbers all read thumb-first, not just on a wide screen."},
+        {h:"The outcome", p:"I shipped a WordPress site in Elementor, launched and running, with program data finally laid out to scan and a clear way to reach the team."}
+      ], proc:"ux", scroll:"assets/uaw-full.jpg", x:52,y:79,w:260,r:1,d:.2 },
+    { ttl:"Marisa B.", tags:"Web Build", img:"assets/marisa.jpg", ar:"4/3", role:"Web design · Squarespace",
+      meta:{ client:"Marisa Bohlmann", timeline:"Oct–Dec 2025", built:"Squarespace + custom CSS" },
+      summary:"A fellow designer’s portfolio, built in Squarespace and pushed way past the template with custom effects I coded by hand.",
+      sections:[
+        {h:"The brief", p:"Marisa is a freelance brand design lead in Portland whose bold, warm food-and-beverage work I admire. Her portfolio design was ambitious, conditional cursors, hover highlights, a custom accordion, and a work section Squarespace doesn't offer out of the box, and I wanted every detail she imagined to make it into the build.", img:"assets/marisa2.jpg"},
+        {h:"Past what the template allows", img:"assets/mb-hero.jpg", p:[
+          "Squarespace launches fast and stays easy for a client to edit, but it stops short of the details that make a designer's portfolio feel custom-built. So I went under the hood with custom CSS to add the things it doesn't give you: cursors that change depending on what you're hovering, highlight effects on her work, and a custom accordion that behaves exactly the way her design drew it.",
+          "The trickiest piece was a dedicated work section Squarespace doesn't offer out of the box, built to feel like a proper portfolio grid while still living in a CMS she can keep adding to herself."
+        ]},
+        {h:"The effects, up close", p:"The parts that make the site feel custom are the small interactions, each one built block by block in code because Squarespace has no setting for it: project tiles take a lavender frame and a slow zoom, the services open as an accordion with the photo changing as you go, the nav flips to bold italic for a quiet “you are here,” and the cursor itself changes depending on where you are.", gallery:["assets/marisa-work-hover.gif","assets/marisa-accordion.gif","assets/marisa-typeswap.gif","assets/marisa-cursor.gif"], galfull:true, galcap:"The four custom effects, rebuilt in her brand's own style: work-tile highlights, the services accordion, the nav type-swap, and the conditional cursors."},
+        {h:"The build", p:"I audited and mapped the content, restructured it into scannable layouts with one clear action each, added bold hierarchy and calls to action, and built and tested it alongside her dev and brand team, so every effect from her design made it in.", img:"assets/marisa3.jpg"},
+        {h:"Outcome", p:"Marisa now has a home for her work that feels as thoughtful and playful as the work itself, and because it runs on Squarespace she can keep adding new work herself."}
+      ], proc:"ux", scroll:"assets/marisa-full.jpg", x:84,y:74,w:222,r:2,d:.9 },
+    { ttl:"Copy That", tags:"Brand Web", img:"assets/copythat-cover.jpg", ar:"16/9", role:"Brand + Web · Copy That!",
+      meta:{ client:"Copy That!", timeline:"8 weeks", built:"Squarespace" },
+      summary:"A sassy, retro-tinged brand and website I dreamed up for a conceptual one-woman copy studio, with as much personality as the writing itself.",
+      pull:"A copywriter’s whole thing is personality, so the brand had to have as much mouth as the writing does.",
+      sections:[
+        {h:"The brief", p:"Copy That! is a conceptual one-woman copy studio with punchy, personality-driven writing for people who want their words to match their look. It needed sass, creativity and a little retro flair, and the **exclamation point became the icon**, because a copywriter’s enthusiasm deserves to be front and center."},
+        {h:"Watch it come together", board:{ bg:"#3F71B7", ink:"#F3EDDE", tag:"Playful meets polished.", word:"assets/ct-wordmark.png", wordAlt:"Copy That!", wordS:"left:24%;width:52%;top:33%", mood:"assets/ct-moodboard.jpg",
+          swatches:[
+            {n:"Cornflower", c:"#3F71B7"},
+            {n:"Vanilla", c:"#F3EDDE"},
+            {n:"Sage", c:"#BFD6C0"},
+            {n:"Mustard", c:"#D49244"},
+            {n:"Rust", c:"#B0543A"},
+            {n:"Chocolate", c:"#48291A"}
+          ] }},
+        {h:"A brand with some mouth", img:"assets/copythat-brand.jpg", p:"I made the mark an exclamation point in a soft circle, enthusiasm in a single character. A swashy retro script carries the wordmark and headlines, paired with a clean sans for body, over a warm vintage palette, cream, rust, sage, mustard, chocolate and a pop of blue. Nostalgic, never dusty."},
+        {h:"A site that sounds like her", img:"assets/copythat-site.jpg", p:"The homepage leads with the promise, “your brand voice, sharpened,” then gets out of the way. I designed a tidy four-page Squarespace site where the copy does the talking and the retro details keep it fun."},
+        {h:"Out in the world", p:"A little Copy That! in context, where the voice does the talking.", galfull:true, gallery:["assets/ct-cards.jpg","assets/ct-social.jpg"]}
+      ], proc:"brand", x:16,y:81,w:150,r:3,d:.6 },
+    { ttl:"Urban Grind", tags:"Brand", img:"assets/urbangrind-cup.jpg", ar:"1595/855", role:"Brand identity · Urban Grind",
+      meta:{ client:"Urban Grind", services:"Brand Identity", timeline:"8 weeks" },
+      summary:"Bauhaus-meets-’70s branding I created for a conceptual queer-owned coffee shop, as loud and welcoming as the space itself.",
+      pull:"The brief literally called it “a whole mood.” I just had to make a brand loud enough to match.",
+      sections:[
+        {h:"A whole mood", p:"The brief sold me immediately: a queer-owned coffee shop of vintage vinyl, ’70s Bauhaus flair, activist energy and a double shot of espresso. I leaned all the way in, Bauhaus shapes, retro energy and a big primary palette."},
+        {h:"Watch it come together", board:{ bg:"#EBDBC1", ink:"#242424", tag:"Bold coffee, louder vibes", word:"assets/ug-wordmark.png", mood:"assets/ug-moodboard.jpg",
+          shapes:[
+            {img:"assets/ug-red.png",     s:"top:7%;left:5%;width:15%",      i:0},
+            {img:"assets/ug-arch.png",    s:"top:8%;right:6%;width:14%",     i:1},
+            {img:"assets/ug-mustard.png", s:"bottom:21%;left:6%;width:12%",  i:2},
+            {img:"assets/ug-circle.png",  s:"top:44%;right:7%;width:14%",    i:3}
+          ],
+          swatches:[
+            {n:"Midnight Vinyl", c:"#242424", dark:true},
+            {n:"Vanilla Defiance", c:"#EBDBC1"},
+            {n:"Mod Mustard", c:"#E4C155"},
+            {n:"Groovy Olive", c:"#9FA839"},
+            {n:"Riot Rouge", c:"#B4221C", dark:true},
+            {n:"Blueprint Baby", c:"#13428C", dark:true}
+          ] }},
+        {h:"Bauhaus, but caffeinated", img:"assets/urbangrind-brand.jpg", p:"I let Midnight Vinyl and Vanilla Defiance set the mood, moody and smooth, with Mod Mustard, Groovy Olive, Riot Rouge and Blueprint Baby popping in for heat and retro flair. Circles, arcs and bold blocks give the whole thing the feel of a well-loved record sleeve."},
+        {h:"One mark, the whole palette", img:"assets/urbangrind-cover.jpg", p:"I locked the wordmark up against the full primary palette, so the brand can shout in mustard, olive, blue or red and still read as one system, from a favicon to a storefront."},
+        {h:"Posters for the wall", img:"assets/urbangrind-posters.jpg", p:"I made a little poster series for the shop, Frosted Groove, Haight Just Got Hotter and Lounge Latte, each one a loud Bauhaus riff with a wink. “Psychedelic streets, espresso beats.”"},
+        {h:"Loud online, too", img:"assets/urbangrind-apps.jpg", p:"Social templates carry the voice straight to the feed, from a “Vanilla Uprising” drink drop to “tell us your go-to vinyl.” The brand shows up online as boldly as it does in person."},
+        {h:"Out in the world", img:"assets/ug-storefront.jpg", p:"The brand off the page and out on the street."}
+      ], proc:"brand", x:43,y:90,w:120,r:-3,d:1.3 }
+  ];
+
+  var WORDS = [
+    { ttl:"Mark Scott", role:"Curator · KeriSuite Knowledge Base", short:"In two days, Janet turned a knowledge base that looked like a spreadsheet into a design people want to read.", quote:"Janet took a working knowledge base that looked like a spreadsheet and, in two days, gave it a design people want to read. kskb.dev reads the way it does because of her.", x:28,y:31,w:216,r:-2,d:0 },
+    { ttl:"Reid Benes", role:"VP of Design + UX · NICE CXone", short:"Her dedication to the user experience is evident in the way Copilot has been designed for the user base.", quote:"Under Janet's leadership, the creation of the Copilot user experience has been innovative, and her dedication to enhancing the user experience is evident in the way Copilot has been designed for the user base.", x:64,y:27,w:282,r:2,d:.3 },
+    { ttl:"Sam Smith", role:"HealthKERI + GLEIF", short:"Invaluable in figuring out the complexities of UX for delegated, distributed multi-sig workflows.", quote:"Janet has been a quick study on the challenges of UX for key management and signing. She has been invaluable in figuring out the complexities of UX for the delegated distributed group multi-sig workflows in the Keep software, and is wonderful to work with.", x:43,y:57,w:300,r:-1,d:.6 },
+    { ttl:"Chad Pritchard", role:"Product Manager · NICE CXone", short:"An invaluable asset to the Agent Workstream, amazing to work with, even on short notice.", quote:"Janet has been an invaluable asset to the Agent Workstream. She is amazing to work with, and has done a wonderful job with all the work she has done, even on short notice.", x:77,y:61,w:190,r:2,d:.9 },
+    { ttl:"Audrey Desler", role:"Founder · Auddities", short:"An absolute rockstar collaborator, unshakable in difficult conversations, always bringing solutions.", quote:"Janet is an absolute rockstar collaborator. What continually impresses me is her positive attitude, and the levels to which she supports and advocates for people on her teams. She's unshakable in difficult conversations and consistently brings solutions to the table.", x:30,y:79,w:254,r:-2,d:.4 },
+    { ttl:"Carla Mavaddat", role:"Founder · Ludo Ludo", short:"So refreshing to have someone else in this with me, patient and generous with her thinking.", quote:"You are so, so great, and I really appreciate your time and patience walking me through all your thoughts and analysis. It's so refreshing to have someone else in this with me!", x:61,y:83,w:188,r:1,d:.7 }
+  ];
+
+  var PLAY = [
+    { ttl:"Food Copilot", tags:"Concept", img:"assets/food-home.jpg", ar:"16/10", role:"Product concept · CXone AI",
+      summary:"A warmer, calmer AI copilot for contact-center agents and supervisors: it shows only what you need, lets you tune it, and taps you on the shoulder through a coffee cup instead of a storm of red badges. A concept for CXone AI.",
+      meta:{ client:"NICE · CXone AI", built:"Figma, interactive prototype" },
+      sections:[
+        {h:"Too much, all at once", p:"Enterprise AI piles it on, summaries, predictions, suggested replies, alerts, scores, all competing for attention while an agent is on a headset with the queue building. I wanted the opposite: show only what's needed, when it's needed, let people tune it, and make it feel human."},
+        {h:"A morning with Copilot", p:"A clickable prototype plays a day out from the first coffee: open CXone, drop into a live chat where Copilot has already drafted the fix, and wrap up, narrated, so you feel the rhythm instead of reading a feature list.", img:"assets/food-day.mp4"},
+        {h:"A calmer home", img:"assets/fc-agent-home.jpg", p:"The agent home is nearly empty on purpose, a short status line and one box to ask CXone AI anything, with a coffee cup in the corner. No wall of widgets to parse before you can take a call."},
+        {h:"Tune your own AI", img:"assets/fc-algorithm.jpg", p:"“My algorithm” shows what Copilot has been surfacing, coaching, follow-ups, policy changes, and lets the agent ask for more of this and less of that. Hidden topics don't vanish; Copilot still handles them, they just stay out of your deck."},
+        {h:"One place to be interrupted", img:"assets/fc-drink.jpg", p:"The coffee cup is the single channel Copilot uses to tap you on the shoulder, instead of red badges everywhere. Pick your drink and it tints the home screen; open the cup and it's a short break card, a few drafted emails that each need one quick decision, about four minutes. At midday it becomes a plate, “Sandwich lunch, back at 12:30,” warmer than a grey “Unavailable” dot."},
+        {h:"The supervisor's shift briefing", img:"assets/fc-sup-briefing.jpg", p:"Supervisors get the same calm home, plus a shift briefing as a swipeable card deck rather than a dashboard: who's strongest today, who needs help on gift returns, who's out and already covered."},
+        {h:"Copilot proposes, the supervisor decides", img:"assets/fc-sup-service.jpg", p:"When service level is at risk, a decision card lays out the numbers and proposes the fix, move a few email agents to voice, with a slider, a revert promise and an automate toggle. The AI does the math; the human gives the final yes."}
+      ],
+      x:30,y:36,w:234,r:-2,d:0 },
+    { ttl:"Moose Zine", tags:"Experiment", img:"assets/moose-poster.jpg", video:"assets/moose.mp4", ar:"16/9", role:"Risograph zine · Self-published",
+      summary:"A self-published risograph zine, for the love of ink, paper and a good fold. Here's a flip-through.",
+      sections:[
+        {h:"Ink, paper and a good fold", p:"A print side project: a small-format risograph zine, folded and bound by hand. Riso's limited, slightly-off-register colour is the whole appeal, it makes every copy feel printed, not published."}
+      ],
+      x:26,y:72,w:248,r:-2,d:1.0 },
+    { ttl:"Ho Ho Howdy", tags:"Experiment", img:"assets/hhh-ca.jpg", ar:"4/3", role:"Interactive · Self-built",
+      summary:"A Christmas activity randomizer I built as an interactive HTML zine: pick your place, spin for something to do, and Moose the dachshund weighs in on every card.",
+      meta:{ built:"Single-page HTML, CSS & JS" },
+      sections:[
+        {h:"Pick a place, spin an activity", p:[
+          "Ho Ho Howdy is a riso-styled Christmas activity roundup, part zine, part randomizer. Choose where you're celebrating, Texas, Utah, California or Oregon, and the whole deck reshuffles to that place, right down to the background pattern, the stamp and the local in-jokes.",
+          "Spin for a random thing to do, stamp the ones you pull off, and Moose the dachshund chimes in on every card. Hundreds of hand-written activities across the four places, all in one self-contained HTML page."
+        ], carousel:{ ar:"800/569", bg:"#f3efe4", slides:["assets/moose-howdy-1.jpg","assets/hhh-tx.jpg","assets/hhh-ut.jpg","assets/hhh-ca.jpg","assets/hhh-or.jpg"] }}
+      ],
+      x:66,y:40,w:234,r:-2,d:.5 },
+    { ttl:"First UX Hire", tags:"Talk", img:"assets/climate.jpg", ar:"16/9", role:"Talk · event",
+      summary:"“Your Climate Startup's First UX Hire”, a talk I co-hosted at San Francisco Climate Week on when, and why, to bring design into a climate startup early.",
+      sections:[
+        {h:"The talk", p:"“Your Climate Startup's First UX Hire,” co-hosted with Rebecca Hathaway at San Francisco Climate Week. Climate founders juggle product, funding, hiring and growth, and UX tends to rank lower than it should. The talk is about moving it up the list."},
+        {h:"What we covered", p:[
+          "How to tell when you're ready for your first design hire, and whether to start with a researcher or a designer (usually you need both). The common misconceptions about when and how much to invest in UX, and the mistakes early teams make without it.",
+          "And how to actually work with that first hire so they pay off fast, since good UX is what lets a small team iterate quicker, make better calls and keep customers close. We even offered to review attendees' own case studies live."
+        ]}
+      ],
+      x:64,y:78,w:268,r:1,d:.7 }
+  ];
+
+  (function(){
+    var el = document.getElementById('deskClock');
+    function tick(){ try { el.textContent = new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); } catch(e){ el.textContent='9:41 AM'; } }
+    tick(); setInterval(tick, 10000);
+  })();
+
+  (function(){
+    var desk = document.getElementById('desk'), plane = document.getElementById('plane'),
+        btn = document.getElementById('filterBtn'), menu = document.getElementById('menu'),
+        label = document.getElementById('filterLabel'), filterIco = document.querySelector('#filterIco use');
+    var ICON = { featured:'#i-star', all:'#i-desk', Brand:'#i-brand', Web:'#i-web', UX:'#i-ux', Build:'#i-build', words:'#i-words', play:'#i-play', list:'#i-list' };
+    var KEYMAP = { f:'featured', o:'all', b:'Brand', w:'Web', u:'UX', d:'Build', k:'words', p:'play', l:'list' };
+    var LABEL = { featured:'Featured', all:'All work', words:'Kind words', play:'Play', list:'List' };
+    var TAGICON = { Brand:'#i-brand', Web:'#i-web', UX:'#i-ux', Build:'#i-build', Experiment:'#i-play', Talk:'#i-words' };
+    var PROC = {
+      brand: [
+        {n:"01", h:"Discover", p:"Mood boards, references and a lot of questions about who you are and who you're for.", ill:"discover"},
+        {n:"02", h:"Sketch", p:"Dozens of rough marks, narrowed down to the one with the most personality.", ill:"sketch"},
+        {n:"03", h:"Build the system", p:"Color, type and patterns that work everywhere, not just on the logo.", ill:"system"},
+        {n:"04", h:"Roll it out", p:"Guidelines, collateral and templates, ready for launch day.", ill:"rollout"}
+      ],
+      ux: [
+        {n:"01", h:"Audit", p:"Mapped the content and found where people got lost in dense text.", ill:"audit"},
+        {n:"02", h:"Wireframe", p:"Restructured the information into scannable layouts, each with one clear action.", ill:"wireframe"},
+        {n:"03", h:"Design", p:"Added bold hierarchy and clear calls to action.", ill:"design"},
+        {n:"04", h:"Launch", p:"Built and tested alongside the dev and brand team.", ill:"launch"}
+      ],
+      combined: [
+        {n:"01", h:"Discover", p:"Mood boards, references and a lot of questions about who the company is and who it's selling to.", ill:"discover"},
+        {n:"02", h:"Build the brand", p:"Color, type, a geometric mark and a system that works everywhere, not just on the logo.", ill:"system"},
+        {n:"03", h:"Design the site", p:"Structured the story from problem to proof, with bold hierarchy and clear calls to action.", ill:"design"},
+        {n:"04", h:"Launch", p:"Built, tested and shipped in Squarespace so the team can keep it current themselves.", ill:"launch"}
+      ]
+    };
+    var ILL = {
+      audit: '<svg class="rd-ill-svg" viewBox="0 0 72 72" fill="none"><rect x="4" y="4" width="64" height="64" rx="16" fill="#2f8fa0"/><rect x="4" y="4" width="64" height="30" rx="16" fill="#fff" opacity=".1"/><g class="ia-scan" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="11"/><path d="M40 40l10 10"/></g></svg>',
+      wireframe: '<svg class="rd-ill-svg" viewBox="0 0 72 72" fill="none"><rect x="4" y="4" width="64" height="64" rx="16" fill="#7a5bb0"/><rect x="4" y="4" width="64" height="30" rx="16" fill="#fff" opacity=".1"/><g class="ia-float" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="23" width="28" height="26" rx="3"/><path d="M22 31h28M33 31v18"/></g></svg>',
+      design: '<svg class="rd-ill-svg" viewBox="0 0 72 72" fill="none"><rect x="4" y="4" width="64" height="64" rx="16" fill="#d97d28"/><rect x="4" y="4" width="64" height="30" rx="16" fill="#fff" opacity=".1"/><g stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="21" width="28" height="30" rx="3"/><path d="M28 30h12M28 37h16"/></g><rect class="ia-pulse" x="28" y="42" width="16" height="6" rx="3" fill="#fff"/></svg>',
+      launch: '<svg class="rd-ill-svg" viewBox="0 0 72 72" fill="none"><rect x="4" y="4" width="64" height="64" rx="16" fill="#6ea232"/><rect x="4" y="4" width="64" height="30" rx="16" fill="#fff" opacity=".1"/><g class="ia-float" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 18c6 6 8 16 6 26H30c-2-10 0-20 6-26Z"/><circle cx="36" cy="31" r="3.4"/><path d="M30 41l-6 6 3-11M42 41l6 6-3-11"/></g></svg>',
+      discover: '<svg class="rd-ill-svg" viewBox="0 0 72 72" fill="none"><rect x="4" y="4" width="64" height="64" rx="16" fill="#3f7fb0"/><rect x="4" y="4" width="64" height="30" rx="16" fill="#fff" opacity=".1"/><rect x="23" y="23" width="12" height="12" rx="2.5" fill="#fff"/><rect x="38" y="23" width="12" height="12" rx="2.5" fill="#fff"/><rect x="23" y="38" width="12" height="12" rx="2.5" fill="#fff"/><rect class="ia-pulse" x="38" y="38" width="12" height="12" rx="2.5" fill="#fff"/></svg>',
+      sketch: '<svg class="rd-ill-svg" viewBox="0 0 72 72" fill="none"><rect x="4" y="4" width="64" height="64" rx="16" fill="#d9972b"/><rect x="4" y="4" width="64" height="30" rx="16" fill="#fff" opacity=".1"/><g class="ia-float" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M45 19l8 8-23 23-11 3 3-11z"/><path d="M45 19l8 8"/><path d="M27 45l5 5"/></g></svg>',
+      system: '<svg class="rd-ill-svg" viewBox="0 0 72 72" fill="none"><rect x="4" y="4" width="64" height="64" rx="16" fill="#b5603c"/><rect x="4" y="4" width="64" height="30" rx="16" fill="#fff" opacity=".1"/><circle class="ia-pulse" cx="27" cy="27" r="5" fill="#fff"/><circle class="ia-pulse" style="animation-delay:.2s" cx="38" cy="27" r="5" fill="#fff"/><circle class="ia-pulse" style="animation-delay:.4s" cx="49" cy="27" r="5" fill="#fff"/><text x="26" y="54" font-family="Georgia,serif" font-size="21" font-weight="700" fill="#fff" stroke="none">Aa</text></svg>',
+      rollout: '<svg class="rd-ill-svg" viewBox="0 0 72 72" fill="none"><rect x="4" y="4" width="64" height="64" rx="16" fill="#4f9d6e"/><rect x="4" y="4" width="64" height="30" rx="16" fill="#fff" opacity=".1"/><g stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="22" width="22" height="28" rx="3"/><path d="M28 31h10M28 38h10"/></g><g class="ia-pulse"><circle cx="48" cy="48" r="9.5" fill="#fff"/><path d="M43.5 48l3 3 6-7" stroke="#4f9d6e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
+    };
+    var esc = function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    var rich = function(s){ return esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); };
+    var topZ = 60, current = [], sel = 'featured';
+
+    function tagIcons(tags){
+      return (tags||'').split(' ').filter(Boolean).map(function(t){
+        var id = TAGICON[t]; if (!id) return '';
+        return '<svg class="fico" role="img" aria-label="'+t+'"><title>'+t+'</title><use href="'+id+'"/></svg>';
+      }).join('');
+    }
+
+    function winHTML(it, i){
+      var head = '<div class="tb"><span class="box close" aria-hidden="true"></span><span class="ttl">'+esc(it.ttl)+'</span><span class="box zoom" aria-hidden="true"></span></div>';
+      var grow = '<span class="grow" aria-hidden="true"></span>';
+      if (it.quote) {
+        return '<article class="win note" data-i="'+i+'" style="--x:'+it.x+'%;--y:'+it.y+'%;--w:'+it.w+';--r:'+it.r+'deg;--d:'+it.d+'s">'
+          + head + '<div class="notebody"><p class="q">“'+esc(it.short)+'”</p><span class="by">'+esc(it.role)+'</span></div>' + grow + '</article>';
+      }
+      return '<article class="win" data-i="'+i+'" data-tags="'+(it.tags||'')+'" style="--x:'+it.x+'%;--y:'+it.y+'%;--w:'+it.w+';--r:'+it.r+'deg;--d:'+it.d+'s">'
+        + head
+        + '<div class="body"><div class="well">'+(it.video?'<video class="shot" src="'+it.video+'" poster="'+(it.img||'')+'" style="--ar:'+it.ar+'" muted autoplay loop playsinline preload="metadata"></video>':'<img class="shot" src="'+it.img+'" alt="'+esc(it.ttl)+'" style="--ar:'+it.ar+'">')+'</div></div>'
+        + '<div class="foot" title="'+esc(it.role)+'">'+tagIcons(it.tags)+'</div>'
+        + grow + '</article>';
+    }
+
+    function render(list){
+      current = list;
+      plane.innerHTML = list.map(winHTML).join('');
+      [].forEach.call(plane.querySelectorAll('.win'), function(w){ wireWindow(w); });
+    }
+
+    function renderList(){
+      current = WORK;
+      var rows = WORK.map(function(it,i){
+        return '<button class="lw-row" data-i="'+i+'"><span class="lw-ic">'+tagIcons(it.tags)+'</span>'
+          + '<span class="lw-nm">'+esc(it.ttl)+'</span><span class="lw-rl">'+esc(it.role)+'</span></button>';
+      }).join('');
+      plane.innerHTML = '<div class="listwin"><div class="lw-tb"><span class="box"></span><span class="lw-ttl">Selected Work</span></div>'
+        + '<div class="lw-head"><span></span><span>Name</span><span>Discipline</span></div>'
+        + '<div class="lw-rows">'+rows+'</div></div>';
+      [].forEach.call(plane.querySelectorAll('.lw-row'), function(b){
+        b.addEventListener('click', function(){ openReader(WORK, +b.dataset.i); });
+      });
+    }
+
+    function wireWindow(w){
+      var tb = w.querySelector('.tb');
+      var sx, sy, cx, cy, pw, ph, dragging = false;
+      function down(e){
+        if (e.button !== undefined && e.button !== 0) return;
+        dragging = false;
+        var r = w.getBoundingClientRect(), pr = plane.getBoundingClientRect();
+        cx = r.left + r.width/2 - pr.left; cy = r.top + r.height/2 - pr.top;
+        pw = pr.width; ph = pr.height; sx = e.clientX; sy = e.clientY;
+        w.style.left = cx+'px'; w.style.top = cy+'px'; w.style.zIndex = ++topZ;
+        try { tb.setPointerCapture(e.pointerId); } catch(_){}
+        tb.addEventListener('pointermove', move); tb.addEventListener('pointerup', up); tb.addEventListener('pointercancel', up);
+        e.preventDefault();
+      }
+      function move(e){
+        var dx = e.clientX - sx, dy = e.clientY - sy;
+        if (!dragging && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) { dragging = true; w.classList.add('dragging'); }
+        if (!dragging) return;
+        var nx = Math.max(24, Math.min(pw-24, cx+dx)), ny = Math.max(28, Math.min(ph-18, cy+dy));
+        w.style.left = nx+'px'; w.style.top = ny+'px';
+      }
+      function up(e){
+        tb.removeEventListener('pointermove', move); tb.removeEventListener('pointerup', up); tb.removeEventListener('pointercancel', up);
+        w.classList.remove('dragging');
+      }
+      tb.addEventListener('pointerdown', down);
+      w.addEventListener('click', function(e){ if (e.target.closest('.tb')) return; var list = activeList(); openReader(list, list.indexOf(current[+w.dataset.i])); });
+    }
+
+    function apply(s){
+      sel = s;
+      if (s === 'list') renderList();
+      else if (s === 'words') render(WORDS);
+      else if (s === 'play') render(PLAY);
+      else if (s === 'featured') render(WORK.filter(function(it){ return it.featured; }).map(function(it){
+        if (it.fx == null) return it;
+        var c = {}; for (var k in it) c[k] = it[k]; c.x = it.fx; c.y = it.fy; return c;
+      }));
+      else if (s === 'all') { render(WORK); }
+      else { render(WORK.filter(function(it){ return (it.tags||'').split(' ').indexOf(s) > -1; })); }
+      label.textContent = LABEL[s] || s;
+      filterIco.setAttribute('href', ICON[s] || '#i-desk');
+      [].forEach.call(menu.querySelectorAll('button'), function(b){ b.setAttribute('aria-current', b.dataset.f === s ? 'true' : 'false'); });
+    }
+    function openMenu(o){ menu.hidden = !o; btn.setAttribute('aria-expanded', o ? 'true':'false'); }
+    btn.addEventListener('click', function(e){ e.stopPropagation(); openMenu(menu.hidden); });
+    menu.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; apply(b.dataset.f); openMenu(false); });
+    document.addEventListener('click', function(){ if(!menu.hidden) openMenu(false); });
+
+    document.getElementById('fsBtn').addEventListener('click', function(){
+      if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen(); return; }
+      if (desk.requestFullscreen) desk.requestFullscreen().catch(function(){});
+    });
+
+    /* ---- case-study reader (fills the desk side) ---- */
+    var reader = document.getElementById('reader'), rdScroll = document.getElementById('rdScroll'),
+        rdTitle = document.getElementById('rdTitle'), rdCount = document.getElementById('rdCount');
+    var rdList = [], rdIdx = 0;
+
+    var INFO = {
+      about: '<div class="abx">'
+        + '<section class="abx-band dark"><div class="abx-in abx-rv"><div class="abx-hero"><div>'
+        + '<h1 class="abx-h1">Hi, I’m <em>Janet</em></h1>'
+        + '<p class="abx-lead">I’m originally from New York and used to enjoy spending time in art museums and at concerts, taking in the vibe and design from all that was around me. I feel so fortunate I get to design for a living, it’s something I don’t take for granted.</p></div>'
+        + '<figure class="abx-portrait"><img src="assets/photo.jpg" alt="Janet Gonzales"></figure></div></div></section>'
+        + '<section class="abx-band light"><div class="abx-in abx-rv"><h2 class="abx-h2">I’ve been the<br><em class="abx-roll" data-roll="startup collaborator|systems thinker|brand builder|operations brain|team’s biggest fan">startup collaborator</em></h2>'
+        + '<p class="abx-p">I’m an entrepreneur at heart. I’ve worked alongside a lot of startups, so I know what it takes to build something from scratch, and I’m not afraid to roll up my sleeves with you. These days I design UX, websites and brand identities for teams and agencies, splitting my time between Austin, Portland, San Francisco and Salt Lake City.</p>'
+        + '<div class="abx-stats"><div class="abx-stat"><b>20+</b><span>Startups worked with</span></div><div class="abx-stat"><b>5</b><span>Years building brands</span></div><div class="abx-stat"><b>20+</b><span>Projects launched</span></div><div class="abx-stat"><b>5+</b><span>Workshops + talks</span></div></div></div></section>'
+        + '<section class="abx-band dark"><div class="abx-in abx-rv"><h2 class="abx-h2">In the <em>Community</em></h2>'
+        + '<div class="ab-cards">'
+        + '<div class="ab-card"><div class="cbar"><span>Portland Design Month</span></div><img src="assets/ab-pdx.jpg" alt="Portland Design Month event"><div class="cbd"><h4>Part of the co-founding team</h4><p>As part of the AIGA Portland board, I helped co-create Portland’s first month-long design festival, a whole month of events and workshops for the city’s design community.</p><a href="https://www.aigapdx.org/portland-design-month-2026" target="_blank" rel="noopener">See the lineup ↗</a></div></div>'
+        + '<div class="ab-card"><div class="cbar"><span>SF Climate Week · 2026</span></div><img src="assets/ab-sf.jpg" alt="Your Climate Startup’s First UX Hire"><div class="cbd"><h4>Your Climate Startup’s First UX Hire</h4><p>A talk I co-hosted with Rebecca Hathaway for climate founders, on when you need UX, who to hire first, and how to make that first designer count.</p><a href="https://luma.com/event/evt-hFwsr1klZovMimR" target="_blank" rel="noopener">See the talk ↗</a></div></div>'
+        + '<div class="ab-card"><div class="cbar"><span>Arts University Bournemouth</span></div><img src="assets/ab-aub.jpg" alt="Janet Gonzales"><div class="cbd"><h4>MA Graphic Design, Distinction</h4><p>AUB interviewed me about earning my MA online from the US, and how the program sharpened my creative edge.</p><a href="https://aub.ac.uk/latest/janet-gonzales-how-a-us-based-ux-designer-sharpened-her-creative-edge-with-an-online-ma" target="_blank" rel="noopener">Read the interview ↗</a></div></div>'
+        + '<div class="ab-card"><div class="cbar"><span>Internet Identity Workshop</span></div><img src="assets/ab-keri.jpg" alt="KERI Suite Knowledge Base on a laptop"><div class="cbd"><h4>The KERI Suite Knowledge Base</h4><p>At IIW43 I shared the knowledge base Mark Scott and I built, a clear front door into KERI for anyone just getting started.</p><a href="https://kskb.dev" target="_blank" rel="noopener">Visit the knowledge base ↗</a></div></div>'
+        + '<div class="ab-card"><div class="cbar"><span>AIGA Portland</span></div><img src="assets/ab-aiga.jpg" alt="AIGA Portland event"><div class="cbd"><h4>Secretary, chapter board</h4><p>I’m Secretary on the board, helping keep the chapter humming and Portland’s design community connected.</p><a href="https://www.aigapdx.org/about" target="_blank" rel="noopener">About AIGA Portland ↗</a></div></div>'
+        + '<div class="ab-card"><div class="cbar"><span>PNW Climate Week · 2026</span></div><img src="assets/ab-pnw.jpg" alt="Sunny Side Up talk"><div class="cbd"><h4>Sunny Side Up: Climate Tech MVPs with Purpose + Play</h4><p>A hands-on workshop with Rebecca Hathaway, helping climate founders design MVPs with purpose and play.</p><a href="https://luma.com/3boaldoj" target="_blank" rel="noopener">See the talk ↗</a></div></div>'
+        + '</div></div></section>'
+        + '<section class="abx-band mute"><div class="abx-in abx-rv"><h2 class="abx-h2">A few cool things <em>I’ve done</em></h2>'
+        + '<ul class="ab-know"><li>Co-created Portland’s first month-long design festival, <a href="https://www.aigapdx.org/portland-design-month-2026" target="_blank" rel="noopener">PDX Design Month</a>.</li><li>Earned my Masters in Graphic Design at <a href="https://aub.ac.uk" target="_blank" rel="noopener">Arts University Bournemouth</a>.</li><li>Spoke at <a href="https://luma.com/event/evt-hFwsr1klZovMimR" target="_blank" rel="noopener">SF Climate Week</a>.</li><li>Drove from San Jose to LA to see <a href="https://lcdsoundsystem.com" target="_blank" rel="noopener">LCD Soundsystem</a> (worth the trip).</li></ul></div></section>'
+        + '</div>',
+      contact: '<div class="rd-body" style="max-width:720px">'
+        + '<h2 class="ct-h">Let’s talk</h2>'
+        + '<p class="rd-sum" style="margin:.7rem 0 0">Got something complex that needs to feel simple? I’d love to hear about it.</p>'
+        + '<div class="ct-opts">'
+        + '<div class="ct-opt"><h3>Let’s chat in person</h3><p>I split my time between San Francisco, Portland and Austin. If you’re nearby, let’s grab a coffee.</p><a class="ct-btn" href="mailto:janet@gonzales.com">Email me</a></div>'
+        + '<div class="ct-opt"><h3>Let’s chat online</h3><p>Anywhere else in the world, a video call works just as well, pick a time that suits you.</p><a class="ct-btn" href="https://calendly.com/janet-gonzales/meet-with-janet" target="_blank" rel="noopener">Book a call</a></div>'
+        + '</div>'
+        + '<div class="ct-reach"><span class="ct-reach-l">Or reach me directly</span>'
+        + '<a class="rd-link" href="mailto:janet@gonzales.com">janet@gonzales.com</a></div>'
+        + '</div>'
+    };
+
+    function metaRow(it){
+      if (!it.meta) return '';
+      var m = it.meta, parts = [];
+      if (m.client) parts.push(['Client', m.client]);
+      if (m.services) parts.push(['Services', m.services]);
+      if (m.timeline) parts.push(['Timeline', m.timeline]);
+      if (m.built) parts.push(['Built with', m.built]);
+      if (m.partner) parts.push(['With', m.partner]);
+      if (!parts.length) return '';
+      return '<dl class="rd-meta">' + parts.map(function(p){ return '<div><dt>'+esc(p[0])+'</dt><dd>'+esc(p[1])+'</dd></div>'; }).join('') + '</dl>';
+    }
+    var escA = function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+    var flowSeq = 0;
+    function flowHTML(f){
+      var steps = f.steps || []; var uid = 'flow'+(++flowSeq);
+      var shots = steps.map(function(s,i){
+        var on = i===0?' is-on':''; var cap = ' data-i="'+i+'" data-cap="'+escA(s.cap||'')+'"';
+        if (s.vid) return '<video class="flow-shot'+on+'"'+cap+' src="'+s.vid+'" poster="'+(s.poster||'')+'" muted playsinline preload="metadata"></video>';
+        return '<img class="flow-shot'+on+'"'+cap+' src="'+s.img+'" alt="'+esc(s.h||('Step '+(i+1)))+'" loading="lazy">';
+      }).join('');
+      var pips = steps.map(function(s,i){ return '<button class="flow-pip'+(i===0?' is-on':'')+'" data-i="'+i+'" type="button" aria-label="Go to step '+(i+1)+'"></button>'; }).join('');
+      var first = steps[0] || {}; var live = steps.some(function(s){ return s.vid; });
+      return '<div class="flow" id="'+uid+'" data-flow data-dwell="'+(f.dwell||3600)+'">'
+        + '<div class="flow-win"><div class="flow-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="flow-url">'+esc(f.url||'clara.app')+'</span>'+(live?'<span class="flow-rec">REC</span>':'')+'</div>'
+        + '<div class="flow-stage" style="aspect-ratio:'+(f.ar||'3/2')+'">'+shots+'<span class="flow-prog"></span></div></div>'
+        + '<div class="flow-ctl"><button class="flow-arw flow-prev" type="button" aria-label="Previous step">&#8249;</button>'
+        + '<div class="flow-dots">'+pips+'</div>'
+        + '<button class="flow-arw flow-next" type="button" aria-label="Next step">&#8250;</button></div>'
+        + '<div class="flow-cap"><span class="flow-step">Step 1 / '+steps.length+'</span><p>'+rich(first.cap||'')+'</p></div>'
+        + '</div>';
+    }
+    function boardHTML(b){
+      var shapes = (b.shapes || []).map(function(sh){ return '<span class="bb-el" style="--i:'+(sh.i||0)+';'+sh.s+'"><img src="'+sh.img+'" alt="" style="width:100%;display:block"></span>'; }).join('');
+      var sw = (b.swatches || []).map(function(s,j){ return '<span class="bb-sw" style="--j:'+j+';background:'+s.c+'" title="'+escA(s.n)+'"></span>'; }).join('');
+      var ink = b.ink || '#242424';
+      return '<div class="bb" data-board>'
+        + '<div class="bbstage" style="background:'+(b.bg||'#EBDBC1')+'">'
+        + (b.mood ? '<img class="bb-mood" src="'+b.mood+'" alt="Inspiration moodboard"><span class="bb-cap-ins">The inspiration</span>' : '')
+        + shapes
+        + (b.word ? '<span class="bb-el" style="--i:'+(b.wordI!=null?b.wordI:4)+';'+(b.wordS||'left:19%;width:62%;top:37%')+'"><img src="'+b.word+'" alt="'+escA(b.wordAlt||'Wordmark')+'" style="width:100%;display:block"></span>' : '')
+        + '<span class="bb-el bb-tag" style="--i:'+(b.tagI!=null?b.tagI:5)+';left:0;right:0;top:57%;font-size:clamp(.72rem,2.4cqi,1rem);letter-spacing:.02em;color:'+ink+'">'+esc(b.tag||'')+'</span>'
+        + '<span class="bb-el bb-swwrap" style="--i:'+(b.swI!=null?b.swI:6)+';left:6%;right:6%;bottom:5.5%;height:11%">'+sw+'</span>'
+        + '</div>'
+        + '<div class="bb-foot"><button class="bb-replay" type="button">&#8635; Replay</button><span class="flow-step">From the moodboard to the identity, assembled live</span></div>'
+        + '</div>';
+    }
+    function carouselHTML(c){
+      var arr = Array.isArray(c) ? c : (c.slides || []);
+      var ar = (!Array.isArray(c) && c.ar) ? c.ar : '67/85';
+      var bg = (!Array.isArray(c) && c.bg) ? c.bg : '#f3f3f3';
+      var slides = arr.map(function(s,i){ return '<img class="rd-car-slide'+(i===0?' is-on':'')+'" src="'+s+'" alt="" data-i="'+i+'" loading="lazy">'; }).join('');
+      var pips = arr.map(function(s,i){ return '<button class="rd-car-pip'+(i===0?' is-on':'')+'" type="button" data-i="'+i+'" aria-label="Slide '+(i+1)+'"></button>'; }).join('');
+      return '<div class="rd-car" data-car>'
+        + '<div class="rd-car-stage" style="aspect-ratio:'+ar+';background:'+bg+'">'+slides
+        + '<span class="rd-car-count">1 / '+arr.length+'</span>'
+        + '<button class="rd-car-arw rd-car-prev" type="button" aria-label="Previous">&#8249;</button>'
+        + '<button class="rd-car-arw rd-car-next" type="button" aria-label="Next">&#8250;</button></div>'
+        + '<div class="rd-car-dots">'+pips+'</div></div>';
+    }
+    function phonesHTML(c){
+      var slides = (c && c.slides) || [];
+      var imgs = slides.map(function(s,i){ return '<img class="rd-pt-screen'+(i===0?' is-on':'')+'" src="'+s+'" alt="" data-i="'+i+'" loading="'+(i===0?'eager':'lazy')+'">'; }).join('');
+      return '<div class="rd-phones" style="background:'+(c.bg||'#111')+'">'
+        + '<div class="rd-pt-dev" data-proto aria-hidden="true">'
+        +   '<span class="rd-pt-rail l v1"></span><span class="rd-pt-rail l v2"></span><span class="rd-pt-rail l v3"></span><span class="rd-pt-rail r p"></span>'
+        +   '<div class="rd-pt-glass">'+imgs+'</div>'
+        + '</div></div>';
+    }
+    function statsHTML(stats){
+      return '<div class="rd-stats">' + stats.map(function(s){
+        var inner = '<span class="rd-stat-n">'+esc(s.n)+'</span><span class="rd-stat-l">'+esc(s.l)+'</span>';
+        return s.href ? '<a class="rd-stat" href="'+escA(s.href)+'" target="_blank" rel="noopener">'+inner+'</a>' : '<div class="rd-stat">'+inner+'</div>';
+      }).join('') + '</div>';
+    }
+    function quotesHTML(qs){
+      return '<div class="rd-quotes">' + qs.map(function(q){
+        var cite = q.href ? '<a href="'+escA(q.href)+'" target="_blank" rel="noopener">'+esc(q.src)+'</a>' : esc(q.src);
+        return '<figure class="rd-pquote"><p>'+esc(q.q)+'</p><cite>&mdash; '+cite+'</cite></figure>';
+      }).join('') + '</div>';
+    }
+    function walletHTML(cards){
+      var n = cards.length;
+      var inner = cards.map(function(c,i){
+        var rest = 'translateY('+(i*37)+'px) rotate('+(((i-(n-1)/2)*2).toFixed(1))+'deg)';
+        return '<div class="rd-wcard" style="--i:'+i+';--rest:'+rest+';z-index:'+i+';background:'+c.c+'">'
+          + '<span class="wk">'+esc(c.k||'CREDENTIAL')+'</span>'
+          + '<div class="wrow"><span class="wt">'+esc(c.t)+'</span><span class="wchk">&#10003;</span></div></div>';
+      }).join('');
+      return '<div class="rd-walletwrap" data-wallet><div class="rd-wallet"><div class="rd-wallet-stage">'+inner+'</div></div>'
+        + '<div class="rd-wallet-foot"><button class="bb-replay" type="button">&#8635; Replay</button></div></div>';
+    }
+    function docHTML(it){
+      return '<div class="rd-head"><span class="rd-role">'+esc(it.role)+'</span><h2>'+esc(it.ttl)+'</h2>'
+        + (it.summary ? '<p class="rd-sum">'+esc(it.summary)+'</p>' : '') + metaRow(it) + '</div>'
+        + (it.video?'<video class="rd-hero" style="--rdar:'+(it.ar||'16/9')+'" src="'+it.video+'" poster="'+(it.img||'')+'" controls autoplay muted loop playsinline></video>':'<img class="rd-hero" style="--rdar:'+(it.ar||'16/10')+'" src="'+it.img+'" alt="'+esc(it.ttl)+'">')
+        + '<div class="rd-body">'
+        + (it.pull ? '<figure class="rd-pull"><div class="rd-pull-tb"><span class="rd-pull-box"></span><span class="rd-pull-ttl">The takeaway</span></div><blockquote>'+rich(it.pull)+'</blockquote></figure>' : '')
+        + (it.sections || []).map(function(sec){ var im=sec.img?(/\.mp4$/.test(sec.img)?'<video class="rd-sec-img" src="'+sec.img+'" muted autoplay loop playsinline preload="metadata"></video>':'<img class="rd-sec-img" src="'+sec.img+'" alt="'+esc(sec.h||'')+'" loading="lazy">'):''; var pa=sec.p?(Array.isArray(sec.p)?sec.p:[sec.p]).map(function(t){return '<p>'+rich(t)+'</p>';}).join(''):''; var ls=sec.list?'<div class="rd-snap">'+sec.list.map(function(d){return '<div class="rd-snap-card">'+(d.v?'<div class="rd-snap-vis">'+d.v+'</div>':'')+'<div class="rd-snap-bd"><span class="rd-snap-l">'+esc(d.l)+'</span><p>'+esc(d.t)+'</p></div></div>';}).join('')+'</div>':''; var tr=sec.trade?'<div class="rd-trade"><p>'+rich(sec.trade)+'</p></div>':''; var sub=sec.sub?'<h4 class="rd-sub">'+esc(sec.sub)+'</h4>':''; var rf=sec.refs?'<div class="rd-refs"><span class="rd-refs-l">Selected research</span><ul>'+sec.refs.map(function(r){return '<li><a href="'+escA(r.url)+'" target="_blank" rel="noopener">'+esc(r.t)+'</a></li>';}).join('')+'</ul></div>':''; var fl=sec.flow?flowHTML(sec.flow):''; var bd=sec.board?boardHTML(sec.board):''; var car=sec.carousel?carouselHTML(sec.carousel):''; var ph=sec.phones?phonesHTML(sec.phones):''; var mk=sec.mock?'<div class="rd-mock" style="background:'+(sec.mock.bg||'#4A3E88')+'">'+(/\.mp4$/.test(sec.mock.src)?'<video src="'+sec.mock.src+'" muted autoplay loop playsinline preload="metadata"></video>':'<img src="'+sec.mock.src+'" alt="'+escA(sec.h||'')+'" loading="lazy">')+'</div>':''; var imf=sec.imgfull?'<div class="rd-fullimg"><img src="'+sec.imgfull+'" alt="'+escA(sec.h||'')+'" loading="lazy"></div>':''; var ss=sec.scroll?'<div class="rd-scrollsite"><div class="rd-ss-bar"><span class="rd-ss-dot" style="background:#ED6A5E"></span><span class="rd-ss-dot" style="background:#F6C350"></span><span class="rd-ss-dot" style="background:#61C554"></span><span class="rd-ss-url">'+escA(sec.scrollurl||'getwildnotes.com')+'</span></div><div class="rd-ss-view"><img src="'+sec.scroll+'" alt="'+escA(sec.h||'')+'" loading="lazy"></div></div>':''; var st=sec.stats?statsHTML(sec.stats):''; var qt=sec.quotes?quotesHTML(sec.quotes):''; var wl=sec.wallet?walletHTML(sec.wallet):''; var gal=sec.gallery?'<div class="rd-gallery'+(sec.galfull?' rd-gallery-full':'')+'">'+sec.gallery.map(function(g){ var src=typeof g==='string'?g:g.src; return '<img src="'+src+'" alt="'+escA(typeof g==='object'&&g.alt?g.alt:'')+'" loading="lazy">'; }).join('')+(sec.galcap?'<p class="gcap">'+rich(sec.galcap)+'</p>':'')+'</div>':''; return '<div class="rd-sec">'+(sec.h?'<h3>'+esc(sec.h)+'</h3>':'')+sub+fl+bd+wl+car+ph+mk+imf+ss+im+pa+st+qt+gal+ls+tr+rf+'</div>'; }).join('')
+        + ''
+        + (it.scroll ? '<div class="rd-sec"><h3>Take a scroll</h3><p>A full page from the live site, top to bottom, scroll inside the frame to explore it.</p><div class="rd-scrollwin"><img src="'+it.scroll+'" alt="Full page" loading="lazy"></div></div>' : '')
+        + '</div>';
+    }
+    function quoteHTML(it){
+      return '<div class="rd-body" style="max-width:720px"><span class="rd-role">Kind words</span>'
+        + '<blockquote class="rd-quote">“'+esc(it.quote)+'”</blockquote>'
+        + '<cite class="rd-cite">'+esc(it.ttl)+', '+esc(it.role)+'</cite></div>';
+    }
+    function revealSections(it){
+      if (it && it.flat) return;
+      if (!('IntersectionObserver' in window)) return;
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('rv-in'); io.unobserve(e.target); } });
+      }, { root: rdScroll, threshold: 0.06 });
+      rdScroll.querySelectorAll('.rd-sec, .abx-rv').forEach(function(el){ el.classList.add('rv'); io.observe(el); });
+    }
+    function initInteractive(root){
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      root.querySelectorAll('[data-flow]').forEach(function(fl){
+        var shots = Array.prototype.slice.call(fl.querySelectorAll('.flow-shot'));
+        var pips  = Array.prototype.slice.call(fl.querySelectorAll('.flow-pip'));
+        var prog = fl.querySelector('.flow-prog'), capP = fl.querySelector('.flow-cap p'), capS = fl.querySelector('.flow-cap .flow-step');
+        var N = shots.length; if (!N) return;
+        var dwell = parseInt(fl.getAttribute('data-dwell'), 10) || 3600;
+        var cur = 0, playing = false, visible = false, hovered = false;
+        function isVid(n){ return shots[n].tagName === 'VIDEO'; }
+        function setProg(p){ if (prog){ prog.style.transition = 'none'; prog.style.width = (p * 100) + '%'; } }
+        function stopVids(){ shots.forEach(function(s){ if (s.tagName === 'VIDEO'){ try { s.pause(); } catch(e){} } }); }
+        function startImgTimer(){
+          if (!prog) return;
+          prog.style.transition = 'none'; prog.style.width = '0%'; void prog.offsetWidth;
+          if (playing && visible && !hovered && !reduce){ prog.style.transition = 'width ' + dwell + 'ms linear'; prog.style.width = '100%'; }
+        }
+        function drive(){
+          if (!playing || !visible || hovered || reduce) return;
+          if (isVid(cur)){ var v = shots[cur]; try { v.currentTime = 0; } catch(e){} var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); }
+          else startImgTimer();
+        }
+        function paint(n){
+          cur = (n + N) % N;
+          stopVids();
+          shots.forEach(function(s,i){ s.classList.toggle('is-on', i === cur); });
+          pips.forEach(function(p,i){ p.classList.toggle('is-on', i === cur); });
+          if (capS) capS.textContent = 'Step ' + (cur + 1) + ' / ' + N;
+          if (capP) capP.innerHTML = rich(shots[cur].getAttribute('data-cap') || '');
+          setProg(0); drive();
+        }
+        function pause(){ playing = false; stopVids(); if (prog && !isVid(cur)){ var w = getComputedStyle(prog).width; prog.style.transition = 'none'; prog.style.width = w; } }
+        function play(){ if (reduce || N < 2) return; playing = true; drive(); }
+        if (prog) prog.addEventListener('transitionend', function(e){ if (e.propertyName === 'width' && playing && visible && !hovered && !isVid(cur)) paint(cur + 1); });
+        shots.forEach(function(s,i){ if (s.tagName === 'VIDEO'){
+          s.addEventListener('timeupdate', function(){ if (i === cur && prog && s.duration){ prog.style.transition = 'none'; prog.style.width = ((s.currentTime / s.duration) * 100) + '%'; } });
+          s.addEventListener('ended', function(){ if (i === cur && playing && visible && !hovered) paint(cur + 1); });
+        }});
+        fl.querySelector('.flow-next').addEventListener('click', function(){ paint(cur + 1); if (visible && !hovered) play(); });
+        fl.querySelector('.flow-prev').addEventListener('click', function(){ paint(cur - 1); if (visible && !hovered) play(); });
+        pips.forEach(function(p){ p.addEventListener('click', function(){ paint(+p.getAttribute('data-i')); if (visible && !hovered) play(); }); });
+        fl.addEventListener('mouseenter', function(){ hovered = true; pause(); });
+        fl.addEventListener('mouseleave', function(){ hovered = false; if (visible) play(); });
+        if ('IntersectionObserver' in window){
+          var io = new IntersectionObserver(function(es){ es.forEach(function(e){ visible = e.isIntersecting; if (visible && !hovered) play(); else pause(); }); }, { root: rdScroll, threshold: 0.4 });
+          io.observe(fl);
+        } else { visible = true; play(); }
+      });
+      root.querySelectorAll('[data-board]').forEach(function(bd){
+        var stage = bd.querySelector('.bbstage'), replay = bd.querySelector('.bb-replay');
+        var started = false;
+        function go(){ started = true; stage.classList.remove('go'); void stage.offsetWidth; stage.classList.add('go'); }
+        if (reduce) { stage.classList.add('go'); }
+        else if ('IntersectionObserver' in window){
+          var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting && !started){ go(); io.unobserve(stage); } }); }, { root: rdScroll, threshold: 0.15 });
+          io.observe(stage);
+          setTimeout(function(){ if (!started){ var r = stage.getBoundingClientRect(), rr = rdScroll.getBoundingClientRect(); if (r.top < rr.bottom && r.bottom > rr.top) go(); } }, 450);
+        } else { go(); }
+        if (replay) replay.addEventListener('click', go);
+      });
+      root.querySelectorAll('[data-car]').forEach(function(car){
+        var slides = Array.prototype.slice.call(car.querySelectorAll('.rd-car-slide'));
+        var pips = Array.prototype.slice.call(car.querySelectorAll('.rd-car-pip'));
+        var countEl = car.querySelector('.rd-car-count');
+        var N = slides.length; if (!N) return;
+        var cur = 0, visible = false, hovered = false, timer = null;
+        function paint(n){
+          cur = (n + N) % N;
+          slides.forEach(function(s,i){ s.classList.toggle('is-on', i === cur); });
+          pips.forEach(function(p,i){ p.classList.toggle('is-on', i === cur); });
+          if (countEl) countEl.textContent = (cur + 1) + ' / ' + N;
+        }
+        function stop(){ if (timer){ clearInterval(timer); timer = null; } }
+        function auto(){ stop(); if (reduce || N < 2) return; timer = setInterval(function(){ if (visible && !hovered) paint(cur + 1); }, 5200); }
+        car.querySelector('.rd-car-next').addEventListener('click', function(){ paint(cur + 1); auto(); });
+        car.querySelector('.rd-car-prev').addEventListener('click', function(){ paint(cur - 1); auto(); });
+        pips.forEach(function(p){ p.addEventListener('click', function(){ paint(+p.getAttribute('data-i')); auto(); }); });
+        car.addEventListener('mouseenter', function(){ hovered = true; });
+        car.addEventListener('mouseleave', function(){ hovered = false; });
+        if ('IntersectionObserver' in window){
+          var io = new IntersectionObserver(function(es){ es.forEach(function(e){ visible = e.isIntersecting; }); }, { root: rdScroll, threshold: 0.3 });
+          io.observe(car);
+        } else visible = true;
+        auto();
+      });
+      root.querySelectorAll('[data-proto]').forEach(function(dev){
+        var screens = Array.prototype.slice.call(dev.querySelectorAll('.rd-pt-screen'));
+        var N = screens.length; if (!N) return;
+        var cur = 0, visible = false, timer = null;
+        function show(n){ cur = (n + N) % N; screens.forEach(function(s,i){ s.classList.toggle('is-on', i === cur); }); }
+        function stop(){ if (timer){ clearInterval(timer); timer = null; } }
+        function play(){ stop(); if (reduce || N < 2) return; timer = setInterval(function(){ if (visible) show(cur + 1); }, 2500); }
+        if ('IntersectionObserver' in window){
+          var io = new IntersectionObserver(function(es){ es.forEach(function(e){ visible = e.isIntersecting; }); }, { root: rdScroll, threshold: 0.35 });
+          io.observe(dev);
+        } else visible = true;
+        play();
+      });
+      root.querySelectorAll('[data-wallet]').forEach(function(wrap){
+        var st = wrap.querySelector('.rd-wallet-stage'), rep = wrap.querySelector('.bb-replay');
+        function go(){ st.classList.remove('go'); void st.offsetWidth; st.classList.add('go'); }
+        if (reduce) { st.classList.add('go'); }
+        else if ('IntersectionObserver' in window){
+          var once = false;
+          var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting && !once){ once = true; go(); io.unobserve(wrap); } }); }, { root: rdScroll, threshold: 0.4 });
+          io.observe(wrap);
+        } else go();
+        if (rep) rep.addEventListener('click', go);
+      });
+    }
+    function startRollers(root){
+      (root || document).querySelectorAll('.abx-roll').forEach(function(el){
+        if (el.dataset.rolling) return; el.dataset.rolling = '1';
+        var words = (el.getAttribute('data-roll') || '').split('|').filter(Boolean);
+        if (words.length < 2) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var i = 0;
+        el.style.display = 'inline-block';
+        var t = setInterval(function(){
+          if (!document.body.contains(el)) { clearInterval(t); return; }
+          i = (i + 1) % words.length;
+          el.style.transition = 'opacity .3s ease, transform .3s ease';
+          el.style.opacity = '0'; el.style.transform = 'translateY(-.3em)';
+          setTimeout(function(){
+            el.textContent = words[i];
+            el.style.transform = 'translateY(.3em)'; void el.offsetWidth;
+            el.style.opacity = '1'; el.style.transform = 'translateY(0)';
+          }, 300);
+        }, 2600);
+      });
+    }
+    function showReader(){
+      var it = rdList[rdIdx];
+      rdTitle.textContent = it.ttl;
+      rdCount.textContent = (rdIdx+1) + ' / ' + rdList.length;
+      rdScroll.innerHTML = it.quote ? quoteHTML(it) : docHTML(it);
+      rdScroll.scrollTop = 0;
+      revealSections(it);
+      initInteractive(rdScroll);
+    }
+    function openReader(list, i){
+      reader.classList.remove('info');
+      rdList = list; rdIdx = Math.max(0, i);
+      reader.hidden = false; showReader();
+    }
+    function openInfo(kind){
+      reader.classList.add('info');
+      rdTitle.textContent = kind === 'about' ? 'About Janet' : 'Get in touch';
+      rdScroll.innerHTML = INFO[kind] || '';
+      rdScroll.scrollTop = 0;
+      reader.hidden = false;
+      revealSections();
+      startRollers(rdScroll);
+    }
+    function stepReader(n){ rdIdx = (rdIdx + n + rdList.length) % rdList.length; showReader(); }
+    function closeReader(){ reader.classList.add('closing'); setTimeout(function(){ reader.hidden = true; reader.classList.remove('closing'); rdScroll.innerHTML = ''; }, 230); }
+
+    function activeList(){
+      return [].slice.call(plane.querySelectorAll('.win')).filter(function(w){ return !w.classList.contains('dim'); }).map(function(w){ return current[+w.dataset.i]; });
+    }
+
+    document.getElementById('rdClose').addEventListener('click', closeReader);
+    document.getElementById('rdCloseBtn').addEventListener('click', closeReader);
+    document.getElementById('rdClose').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeReader(); } });
+    document.getElementById('rdPrev').addEventListener('click', function(e){ e.stopPropagation(); stepReader(-1); });
+    document.getElementById('rdNext').addEventListener('click', function(e){ e.stopPropagation(); stepReader(1); });
+
+    [].forEach.call(document.querySelectorAll('.dicon'), function(b){
+      b.addEventListener('click', function(){ openInfo(b.dataset.info); });
+    });
+
+    // intro: hold the desk full-screen, then cut to the split on first interaction (or shortly after)
+    (function(){
+      var sh = document.querySelector('.shell.boot');
+      if (!sh) return;
+      var done = false;
+      function cut(){
+        if (done) return; done = true;
+        clearTimeout(t);
+        sh.classList.remove('boot');
+        ['wheel','pointerdown','keydown','touchstart'].forEach(function(ev){ window.removeEventListener(ev, cut); });
+      }
+      var t = setTimeout(cut, 1500);
+      ['wheel','pointerdown','keydown','touchstart'].forEach(function(ev){ window.addEventListener(ev, cut, { passive: true }); });
+    })();
+
+    // Welcome-to-Macintosh boot splash: a brief loading screen, then it clears to the desk
+    (function(){
+      var b = document.getElementById('boot');
+      if (!b) return;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) { if (b.parentNode) b.parentNode.removeChild(b); return; }
+      var gone = false;
+      function finish(){
+        if (gone) return; gone = true;
+        b.classList.add('done');
+        setTimeout(function(){ if (b.parentNode) b.parentNode.removeChild(b); }, 420);
+      }
+      var t = setTimeout(finish, 1000);
+      b.addEventListener('pointerdown', function(){ clearTimeout(t); finish(); });
+    })();
+
+    document.addEventListener('keydown', function(e){
+      var tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (!reader.hidden) {
+        if (e.key === 'Escape') closeReader();
+        else if (!reader.classList.contains('info') && e.key === 'ArrowLeft') stepReader(-1);
+        else if (!reader.classList.contains('info') && e.key === 'ArrowRight') stepReader(1);
+        return;
+      }
+      if (tag === 'input' || tag === 'textarea' || tag === 'summary' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Escape') { openMenu(false); return; }
+      var k = e.key.toLowerCase();
+      if (KEYMAP.hasOwnProperty(k)) { apply(KEYMAP[k]); openMenu(false); }
+    });
+
+    apply('featured');
+  })();
+</script>
