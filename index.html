@@ -116,6 +116,9 @@
   .contact { padding-bottom: 1.2rem; }
   footer.sig { color: var(--muted); font-family: var(--ff-ui); font-size: .8rem; letter-spacing: .02em; }
 
+  .colwin { min-width: 0; }
+  .cw-tb { display: none; }
+
   html { scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce){ html { scroll-behavior: auto; } }
   #about, #contact, #desk { scroll-margin-top: 16px; }
@@ -612,7 +615,12 @@
 
   @media (max-width: 960px) {
     .shell { grid-template-columns: 1fr; }
-    .col { max-width: 700px; margin-inline: auto; width: 100%; }
+    .col { max-width: none; margin-inline: 0; width: 100%; }
+    .colwin { display: flex; flex-direction: column; margin: 60px auto 22px; width: calc(100% - 28px); max-width: 700px; border: 1.5px solid #000; box-shadow: 7px 7px 0 var(--gold); background: var(--bg); overflow: hidden; }
+    .cw-tb { display: flex; align-items: center; gap: 8px; flex: none; height: 32px; padding: 0 8px; background: #fff; border-bottom: 1.5px solid #000; }
+    .cw-box { width: 14px; height: 14px; flex: none; border: 1.5px solid #141414; background: #fff; }
+    .cw-stripe { flex: 1; height: 10px; background-image: repeating-linear-gradient(#141414 0 1px, transparent 1px 3px); }
+    .cw-title { font-family: var(--ff-pixel); font-size: .95rem; color: #141414; padding: 0 6px; white-space: nowrap; }
     .desk { position: relative; height: 78vh; border-left: none; border-top: 1px solid #000; }
   }
   @media (max-width: 560px) { .desk { height: 70vh; } }
@@ -689,6 +697,8 @@
     </div>
   </nav>
 
+  <div class="colwin">
+    <div class="cw-tb" aria-hidden="true"><span class="cw-box"></span><span class="cw-stripe"></span><span class="cw-title">Janet Gonzales</span><span class="cw-stripe"></span><span class="cw-box"></span></div>
   <div class="col">
     <figure class="photo"><img src="assets/photo-sit.jpg" alt="Janet Gonzales" width="440" height="352"></figure>
 
@@ -738,6 +748,7 @@
     </div>
 
     <footer class="sig">© 2026 Janet UX, all rights reserved</footer>
+  </div>
   </div>
 
   <div class="desk" id="desk" aria-label="Selected work, as a vintage desktop">
