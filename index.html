@@ -647,10 +647,12 @@
     .shell.reveal .colwin { animation: winOpen .55s cubic-bezier(.2,.7,.2,1) both; }
     @keyframes winOpen { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
 
-    .cw-tb { display: flex; align-items: center; gap: 8px; flex: none; height: 30px; padding: 0 8px; background: #fff; border-bottom: 1.5px solid #000; cursor: grab; }
-    .cw-box { width: 14px; height: 14px; flex: none; border: 1.5px solid #141414; background: #fff; }
-    .cw-stripe { flex: 1; height: 10px; background-image: repeating-linear-gradient(#141414 0 1px, transparent 1px 3px); }
-    .cw-title { font-family: var(--ff-pixel); font-size: .95rem; color: #141414; padding: 0 6px; white-space: nowrap; }
+    .cw-tb { position: relative; display: flex; align-items: center; gap: 8px; flex: none; height: 24px; padding: 0 7px; border-bottom: 1px solid #000; background: repeating-linear-gradient(to bottom, #000 0 1px, #e8e8e8 1px 2px) 0 4px / 100% 16px no-repeat, #e8e8e8; cursor: grab; }
+    .cw-box { width: 14px; height: 14px; flex: none; position: relative; z-index: 2; border: 1px solid #000; background: linear-gradient(#fdfdfd, #d9d9d9); box-shadow: inset -1px -1px 0 rgba(0,0,0,.18), inset 1px 1px 0 #fff; }
+    .cw-tb .cw-box:first-child::after { content: '\2715'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--ff-ui); font-size: 9px; font-weight: 700; color: #141414; line-height: 1; }
+    .cw-tb .cw-box:last-child::after { content: ''; position: absolute; top: 2px; left: 2px; width: 5px; height: 5px; border: 1px solid #000; }
+    .cw-stripe { flex: 1; height: 100%; background: none; }
+    .cw-title { position: relative; z-index: 2; background: #e8e8e8; font-family: var(--ff-pixel); font-size: .92rem; color: #141414; padding: 0 8px; white-space: nowrap; }
     .colwin.dragging { z-index: 9000; user-select: none; }
     .colwin.dragging .cw-tb { cursor: grabbing; }
 
@@ -666,10 +668,12 @@
     .shell { grid-template-columns: 1fr; }
     .col { max-width: none; margin-inline: 0; width: 100%; }
     .colwin { display: flex; flex-direction: column; margin: 92px auto 22px; width: calc(100% - 28px); max-width: 700px; border: 1.5px solid #000; box-shadow: 7px 7px 0 var(--gold); background: var(--bg); overflow: hidden; }
-    .cw-tb { display: flex; align-items: center; gap: 8px; flex: none; height: 32px; padding: 0 8px; background: #fff; border-bottom: 1.5px solid #000; }
-    .cw-box { width: 14px; height: 14px; flex: none; border: 1.5px solid #141414; background: #fff; }
-    .cw-stripe { flex: 1; height: 10px; background-image: repeating-linear-gradient(#141414 0 1px, transparent 1px 3px); }
-    .cw-title { font-family: var(--ff-pixel); font-size: .95rem; color: #141414; padding: 0 6px; white-space: nowrap; }
+    .cw-tb { position: relative; display: flex; align-items: center; gap: 8px; flex: none; height: 26px; padding: 0 7px; border-bottom: 1px solid #000; background: repeating-linear-gradient(to bottom, #000 0 1px, #e8e8e8 1px 2px) 0 5px / 100% 16px no-repeat, #e8e8e8; }
+    .cw-box { width: 14px; height: 14px; flex: none; position: relative; z-index: 2; border: 1px solid #000; background: linear-gradient(#fdfdfd, #d9d9d9); box-shadow: inset -1px -1px 0 rgba(0,0,0,.18), inset 1px 1px 0 #fff; }
+    .cw-tb .cw-box:first-child::after { content: '\2715'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--ff-ui); font-size: 9px; font-weight: 700; color: #141414; line-height: 1; }
+    .cw-tb .cw-box:last-child::after { content: ''; position: absolute; top: 2px; left: 2px; width: 5px; height: 5px; border: 1px solid #000; }
+    .cw-stripe { flex: 1; height: 100%; background: none; }
+    .cw-title { position: relative; z-index: 2; background: #e8e8e8; font-family: var(--ff-pixel); font-size: .95rem; color: #141414; padding: 0 8px; white-space: nowrap; }
     .desk { display: none; }
     .shell.deskup .desk { display: block; position: fixed; inset: 0; height: 100vh; height: 100dvh; margin: 0; border: none; z-index: 9000; background: var(--bg); }
     body.deskup { overflow: hidden; }
@@ -1418,7 +1422,7 @@
         + '<h1 class="abx-h1">Hi, I’m <em>Janet</em></h1>'
         + '<p class="abx-lead">I’m originally from New York and used to enjoy spending time in art museums and at concerts, taking in the vibe and design from all that was around me. I feel so fortunate I get to design for a living, it’s something I don’t take for granted.</p></div>'
         + '<figure class="abx-portrait"><img src="assets/photo.jpg" alt="Janet Gonzales"></figure></div></div></section>'
-        + '<section class="abx-band light"><div class="abx-in abx-rv"><h2 class="abx-h2">I’ve been the<br><em class="abx-roll" data-roll="startup collaborator|systems thinker|brand builder|operations brain|team’s biggest fan">startup collaborator</em></h2>'
+        + '<section class="abx-band light"><div class="abx-in abx-rv"><h2 class="abx-h2">I’ve been the <br><em class="abx-roll" data-roll="startup collaborator|systems thinker|brand builder|operations brain|team’s biggest fan">startup collaborator</em></h2>'
         + '<p class="abx-p">I’m an entrepreneur at heart. I’ve worked alongside a lot of startups, so I know what it takes to build something from scratch, and I’m not afraid to roll up my sleeves with you. These days I design UX, websites and brand identities for teams and agencies, splitting my time between Austin, Portland, San Francisco and Salt Lake City.</p>'
         + '<p class="abx-p">It’s also why I work with a select few clients rather than taking a single full-time seat. Keeping the roster small and chosen with care keeps me close to how very different products get built, and the patterns I pick up on one project often save the next one months. You get senior design right when you need it, without the cost or commitment of a full-time hire, and because the list stays short, every client gets room to matter.</p>'
         + '<div class="abx-stats"><div class="abx-stat"><b>20+</b><span>Startups worked with</span></div><div class="abx-stat"><b>5</b><span>Years building brands</span></div><div class="abx-stat"><b>20+</b><span>Projects launched</span></div><div class="abx-stat"><b>5+</b><span>Workshops + talks</span></div></div></div></section>'
