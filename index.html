@@ -73,8 +73,8 @@
 
   .about { display: flex; flex-direction: column; gap: .8rem; }
   .lede { color: var(--muted); font-size: .98rem; max-width: none; margin: 0; }
-  .bio-meta { list-style: none; margin: .4rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .55rem; font-family: var(--ff-ui); font-size: .98rem; color: var(--fg); }
-  .bio-meta li { display: flex; align-items: center; gap: 12px; }
+  .bio-meta { list-style: none; margin: .9rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0; font-family: var(--ff-ui); font-size: .98rem; color: var(--fg); }
+  .bio-meta li { display: flex; align-items: center; gap: 12px; padding: .62rem 2px; border-top: 1px solid var(--line); }
   .bm-ic { width: 1.05em; height: 1.05em; flex: none; color: var(--gold); display: block; }
 
   /* service accordions */
@@ -124,8 +124,12 @@
 
   /* page nav: mobile hamburger (About / Work / Contact) */
   .pagenav { display: none; }
+  .brand-m { display: none; }
+  .deskclose { display: none; }
   @media (max-width: 960px) {
     .pagenav { display: block; position: fixed; top: 12px; right: 12px; z-index: 8000; }
+    .brand-m { display: inline-flex; align-items: center; position: fixed; top: 12px; left: 12px; z-index: 8000; height: 44px; padding: 0 14px; background: #fff; border: 1.5px solid #000; box-shadow: 3px 3px 0 var(--gold); font-family: var(--ff-pixel); font-size: 1rem; letter-spacing: .03em; color: #141414; text-decoration: none; }
+    .brand-m:focus-visible { outline: 2px solid #141414; outline-offset: 2px; }
     .pn-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: #fff; border: 1.5px solid #000; box-shadow: 3px 3px 0 var(--gold); cursor: pointer; padding: 0; }
     .pn-bars { display: flex; flex-direction: column; gap: 4px; width: 20px; }
     .pn-bars span { display: block; height: 2.5px; background: #141414; border-radius: 1px; transition: transform .22s ease, opacity .18s ease; }
@@ -142,6 +146,14 @@
   .menubar { position: absolute; inset: 0 0 auto; height: 24px; z-index: 30; background: linear-gradient(#fff, #e1e1e1); border-bottom: 1px solid #000; display: flex; align-items: center; gap: 1rem; padding: 0 12px; font-family: var(--ff-pixel); font-size: .86rem; color: #111; }
   .menubar .mb-ico { width: 14px; height: 15px; display: block; flex: none; fill: #111; }
   .menubar .bm { font-weight: 600; }
+  .menubar .m-opt[data-menu] { cursor: pointer; padding: 0 5px; margin: 0 -1px; border-radius: 2px; -webkit-tap-highlight-color: transparent; }
+  .menubar .m-opt[data-menu]:hover, .menubar .m-opt[data-menu]:focus-visible { background: #141414; color: #fff; outline: none; }
+  .menubar .m-opt.mb-active { background: #141414; color: #fff; }
+  .mbdrop { position: fixed; z-index: 3000; min-width: 168px; background: #fff; color: #141414; border: 1px solid #000; box-shadow: 2px 3px 0 rgba(0,0,0,.4); padding: 3px; }
+  .mbdrop[hidden] { display: none; }
+  .mbd-item { display: block; width: 100%; text-align: left; background: none; border: none; cursor: pointer; font-family: var(--ff-pixel); font-size: .92rem; line-height: 1; padding: 7px 14px 6px; color: #141414; border-radius: 2px; white-space: nowrap; }
+  .mbd-item:hover, .mbd-item:focus-visible { background: #141414; color: #fff; outline: none; }
+  .mbd-sep { height: 1px; background: #cfcfcf; margin: 4px 8px; }
   .menubar .spacer { flex: 1; }
   .menubar .clock { font-family: var(--ff-tiny); font-size: .75rem; }
   @media (max-width: 640px){ .menubar .m-opt { display: none; } }
@@ -612,17 +624,58 @@
   .ct-up { margin: 18px 0 0; }
   @media (max-width: 620px){ .ct-opts { grid-template-columns: 1fr; } }
 
+  /* ===== OS-desktop layout (wide screens): editorial becomes a window on one full Mac desktop ===== */
+  @media (min-width: 961px) {
+    html, body { height: 100%; overflow: hidden; }
+    .shell { display: block; grid-template-columns: none; height: 100vh; min-height: 100vh; overflow: hidden; }
+
+    /* the desk is now the whole screen; its menu bar spans the full width */
+    .desk { position: absolute; inset: 0; height: 100%; min-width: 0; border-left: none; z-index: 1; }
+
+    /* work windows pack into the area to the right of the editorial window; icons keep a right gutter */
+    .plane { inset: 30px 84px 0 calc(clamp(320px,34vw,460px) + clamp(14px,1.8vw,30px) + 26px); }
+    .deskicons { top: 36px; right: 18px; left: auto; z-index: 45; }
+
+    /* when a case study / info window is open, hide the editorial window so the reader is unobstructed */
+    .shell:has(#reader:not([hidden])) .colwin { visibility: hidden; }
+
+    /* editorial content = a framed window, opened on the left */
+    .colwin { position: absolute; z-index: 50; top: 32px; left: clamp(14px,1.8vw,30px);
+      width: clamp(320px,34vw,460px); height: calc(100vh - 32px - 22px);
+      display: flex; flex-direction: column; overflow: hidden;
+      border: 1.5px solid #000; box-shadow: 6px 7px 0 var(--gold); background: var(--bg); }
+    .shell.reveal .colwin { animation: winOpen .55s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes winOpen { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+
+    .cw-tb { display: flex; align-items: center; gap: 8px; flex: none; height: 30px; padding: 0 8px; background: #fff; border-bottom: 1.5px solid #000; cursor: grab; }
+    .cw-box { width: 14px; height: 14px; flex: none; border: 1.5px solid #141414; background: #fff; }
+    .cw-stripe { flex: 1; height: 10px; background-image: repeating-linear-gradient(#141414 0 1px, transparent 1px 3px); }
+    .cw-title { font-family: var(--ff-pixel); font-size: .95rem; color: #141414; padding: 0 6px; white-space: nowrap; }
+    .colwin.dragging { z-index: 9000; user-select: none; }
+    .colwin.dragging .cw-tb { cursor: grabbing; }
+
+    .shell .colwin .col { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; max-width: none; width: auto;
+      opacity: 1; transform: none; padding: clamp(18px,2vw,30px); gap: clamp(1rem,1.7cqi,1.8rem); }
+    .colwin .photo { width: clamp(200px,38cqi,300px); flex: none; }
+    .colwin .col::-webkit-scrollbar { width: 10px; }
+    .colwin .col::-webkit-scrollbar-thumb { background: #4a4a4a; border: 2px solid var(--bg); border-radius: 6px; }
+    .colwin .col::-webkit-scrollbar-track { background: transparent; }
+  }
+
   @media (max-width: 960px) {
     .shell { grid-template-columns: 1fr; }
     .col { max-width: none; margin-inline: 0; width: 100%; }
-    .colwin { display: flex; flex-direction: column; margin: 60px auto 22px; width: calc(100% - 28px); max-width: 700px; border: 1.5px solid #000; box-shadow: 7px 7px 0 var(--gold); background: var(--bg); overflow: hidden; }
+    .colwin { display: flex; flex-direction: column; margin: 92px auto 22px; width: calc(100% - 28px); max-width: 700px; border: 1.5px solid #000; box-shadow: 7px 7px 0 var(--gold); background: var(--bg); overflow: hidden; }
     .cw-tb { display: flex; align-items: center; gap: 8px; flex: none; height: 32px; padding: 0 8px; background: #fff; border-bottom: 1.5px solid #000; }
     .cw-box { width: 14px; height: 14px; flex: none; border: 1.5px solid #141414; background: #fff; }
     .cw-stripe { flex: 1; height: 10px; background-image: repeating-linear-gradient(#141414 0 1px, transparent 1px 3px); }
     .cw-title { font-family: var(--ff-pixel); font-size: .95rem; color: #141414; padding: 0 6px; white-space: nowrap; }
-    .desk { position: relative; height: 78vh; border-left: none; border-top: 1px solid #000; }
+    .desk { display: none; }
+    .shell.deskup .desk { display: block; position: fixed; inset: 0; height: 100vh; height: 100dvh; margin: 0; border: none; z-index: 9000; background: var(--bg); }
+    body.deskup { overflow: hidden; }
+    .shell.deskup .deskclose { display: flex; align-items: center; justify-content: center; position: fixed; top: 12px; right: 12px; z-index: 9100; width: 44px; height: 44px; padding: 0; background: #fff; border: 1.5px solid #000; box-shadow: 3px 3px 0 var(--gold); cursor: pointer; }
+    #about, #contact { scroll-margin-top: 72px; }
   }
-  @media (max-width: 560px) { .desk { height: 70vh; } }
   :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
   /* ---------- Welcome to Macintosh: boot splash / loading indicator ---------- */
@@ -685,13 +738,14 @@
   </div>
 </div>
 <div class="shell reveal boot">
+  <a class="brand-m" href="#top" aria-label="Janet UX, back to top">JANET UX</a>
   <nav class="pagenav" aria-label="Page sections">
     <button type="button" class="pn-btn" id="navBtn" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
       <span class="pn-bars" aria-hidden="true"><span></span><span></span><span></span></span>
     </button>
     <div class="pn-menu" id="navMenu" role="menu" hidden>
       <a href="#about" role="menuitem">About</a>
-      <a href="#desk" role="menuitem">Work</a>
+      <a href="#desk" data-deskup role="menuitem">Work</a>
       <a href="#contact" role="menuitem">Contact</a>
     </div>
   </nav>
@@ -707,7 +761,7 @@
 
     <div class="about" id="about">
       <p class="lede">Hi, I'm <span class="hl">Janet Gonzales</span>, <span class="hl">a designer who ships</span>. I take brands, websites and products from first sketch to something real and live. My toolkit includes low-code builders like Webflow, Squarespace and WordPress, designs in Figma and custom code. I've also designed, built and launched my own app on iOS and Android. The people I work with, founders, teams and agencies, come to me to make the complicated feel effortless.</p>
-      <ul class="bio-meta"><li><svg class="bm-ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M152,112a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h32A8,8,0,0,1,152,112Zm80-40V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V72A16,16,0,0,1,40,56H80V48a24,24,0,0,1,24-24h48a24,24,0,0,1,24,24v8h40A16,16,0,0,1,232,72ZM96,56h64V48a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8Zm120,57.61V72H40v41.61A184,184,0,0,0,128,136,184,184,0,0,0,216,113.61Z"/></svg>Fractional Designer</li><li><svg class="bm-ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M64.12,147.8a4,4,0,0,1-4,4.2H16a8,8,0,0,1-7.8-6.17,8.35,8.35,0,0,1,1.62-6.93A67.79,67.79,0,0,1,37,117.51a40,40,0,1,1,66.46-35.8,3.94,3.94,0,0,1-2.27,4.18A64.08,64.08,0,0,0,64,144C64,145.28,64,146.54,64.12,147.8Zm182-8.91A67.76,67.76,0,0,0,219,117.51a40,40,0,1,0-66.46-35.8,3.94,3.94,0,0,0,2.27,4.18A64.08,64.08,0,0,1,192,144c0,1.28,0,2.54-.12,3.8a4,4,0,0,0,4,4.2H240a8,8,0,0,0,7.8-6.17A8.33,8.33,0,0,0,246.17,138.89Zm-89,43.18a48,48,0,1,0-58.37,0A72.13,72.13,0,0,0,65.07,212,8,8,0,0,0,72,224H184a8,8,0,0,0,6.93-12A72.15,72.15,0,0,0,157.19,182.07Z"/></svg>Secretary, <a class="hl lede-link" href="https://www.aigapdx.org" target="_blank" rel="noopener">AIGA Portland</a></li><li><svg class="bm-ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M251.34,112,183.88,44.08a96.1,96.1,0,0,0-135.77,0l-.09.09L34.25,58.4A8,8,0,0,0,45.74,69.53L59.47,55.35a79.92,79.92,0,0,1,18.71-13.9L124.68,88l-96,96a16,16,0,0,0,0,22.63l20.69,20.69a16,16,0,0,0,22.63,0l96-96,32,32a16,16,0,0,0,22.63,0l28.69-28.69A16,16,0,0,0,251.34,112Zm-89,2.33L140,136.67,119.31,116l22.35-22.35a8,8,0,0,0,0-11.32L94.32,35a80,80,0,0,1,78.23,20.41l44.22,44.51L188,128.66l-14.34-14.34A8,8,0,0,0,162.34,114.32Zm49,37.66-12-12L228,111.25l12,12Z"/></svg>Currently building <a class="hl lede-link" href="https://www.getwildnotes.com" target="_blank" rel="noopener">Wild Notes</a></li><li><svg class="bm-ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,170,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Z"/></svg>San Francisco + Portland</li></ul>
+      <ul class="bio-meta"><li><svg class="bm-ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M152,112a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h32A8,8,0,0,1,152,112Zm80-40V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V72A16,16,0,0,1,40,56H80V48a24,24,0,0,1,24-24h48a24,24,0,0,1,24,24v8h40A16,16,0,0,1,232,72ZM96,56h64V48a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8Zm120,57.61V72H40v41.61A184,184,0,0,0,128,136,184,184,0,0,0,216,113.61Z"/></svg>Fractional Designer</li><li><svg class="bm-ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M64.12,147.8a4,4,0,0,1-4,4.2H16a8,8,0,0,1-7.8-6.17,8.35,8.35,0,0,1,1.62-6.93A67.79,67.79,0,0,1,37,117.51a40,40,0,1,1,66.46-35.8,3.94,3.94,0,0,1-2.27,4.18A64.08,64.08,0,0,0,64,144C64,145.28,64,146.54,64.12,147.8Zm182-8.91A67.76,67.76,0,0,0,219,117.51a40,40,0,1,0-66.46-35.8,3.94,3.94,0,0,0,2.27,4.18A64.08,64.08,0,0,1,192,144c0,1.28,0,2.54-.12,3.8a4,4,0,0,0,4,4.2H240a8,8,0,0,0,7.8-6.17A8.33,8.33,0,0,0,246.17,138.89Zm-89,43.18a48,48,0,1,0-58.37,0A72.13,72.13,0,0,0,65.07,212,8,8,0,0,0,72,224H184a8,8,0,0,0,6.93-12A72.15,72.15,0,0,0,157.19,182.07Z"/></svg>Secretary, <a class="hl lede-link" href="https://www.aigapdx.org" target="_blank" rel="noopener">AIGA Portland</a></li><li><svg class="bm-ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M251.34,112,183.88,44.08a96.1,96.1,0,0,0-135.77,0l-.09.09L34.25,58.4A8,8,0,0,0,45.74,69.53L59.47,55.35a79.92,79.92,0,0,1,18.71-13.9L124.68,88l-96,96a16,16,0,0,0,0,22.63l20.69,20.69a16,16,0,0,0,22.63,0l96-96,32,32a16,16,0,0,0,22.63,0l28.69-28.69A16,16,0,0,0,251.34,112Zm-89,2.33L140,136.67,119.31,116l22.35-22.35a8,8,0,0,0,0-11.32L94.32,35a80,80,0,0,1,78.23,20.41l44.22,44.51L188,128.66l-14.34-14.34A8,8,0,0,0,162.34,114.32Zm49,37.66-12-12L228,111.25l12,12Z"/></svg>Currently building <a class="hl lede-link" href="https://www.getwildnotes.com" target="_blank" rel="noopener">Wild Notes</a></li><li><svg class="bm-ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,170,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Z"/></svg>Currently in San Francisco <a class="hl lede-link" href="mailto:janet@gonzales.com" data-open-coffee>Hang With Me</a></li></ul>
     </div>
 
     <div class="svc" aria-label="Services">
@@ -751,6 +805,7 @@
   </div>
 
   <div class="desk" id="desk" aria-label="Selected work, as a vintage desktop">
+    <button type="button" class="deskclose" id="deskClose" aria-label="Close work desktop"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
       <symbol id="i-desk" viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1.6"/><rect x="11" y="3" width="6" height="6" rx="1.6"/><rect x="3" y="11" width="6" height="6" rx="1.6"/><rect x="11" y="11" width="6" height="6" rx="1.6"/></symbol>
       <symbol id="i-brand" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2.3"/><path d="M8 12.4 14.6 5.8"/><circle cx="15.6" cy="4.8" r="1.7"/></symbol>
@@ -773,7 +828,7 @@
     <div class="menubar">
       <svg class="mb-ico" aria-hidden="true"><use href="#i-bolt"/></svg>
       <span class="bm">Janet UX</span>
-      <span class="m-opt">File</span><span class="m-opt">Edit</span><span class="m-opt">View</span><span class="m-opt">Special</span>
+      <span class="m-opt" data-menu="about" role="button" tabindex="0">File</span><span class="m-opt">Edit</span><span class="m-opt" data-menu="work" role="button" tabindex="0">View</span><span class="m-opt" data-menu="play" role="button" tabindex="0">Special</span>
       <span class="spacer"></span>
       <span class="clock" id="deskClock">Desk</span>
     </div>
@@ -842,7 +897,7 @@
           "I didn't hand off a mockup. Mark and I built the redesign together in HTML, CSS and JavaScript and shipped it to **kskb.dev** through a series of reviewed pull requests, with all of his curation, data and deep links untouched.",
           "A newcomer now lands on a page that asks who they are, a developer gets search everywhere and item pages that lead with trust, and someone curious from government can see what's happening in KERI without digging. I'm so thankful to Mark for letting me help build it."
         ]}
-      ], proc:"brand", featured:true, fx:24,fy:36, x:26,y:32,w:270,r:-2,d:0 },
+      ], proc:"brand", featured:true, fx:73,fy:25, x:26,y:32,w:270,r:-2,d:0 },
     { ttl:"Copilot", tags:"UX", img:"assets/copilot-cover.jpg", ar:"16/11", role:"UX · AI product · NICE CXone",
       meta:{ client:"NICE CXone", services:"UX · AI product design", timeline:"2023 to present" },
       summary:"I've been the designer on Copilot since 2023. It's an AI companion for contact-center agents, and it's taught me more about designing for AI than anything else I've worked on.",
@@ -892,7 +947,7 @@
           "NICE reports that Maps Credit Union saw **90 to 94% less after-call work** and **21.6% more calls handled per agent per hour**. Itaú saw **15% faster handle time** across a 4,500-agent operation, and Copilot helped Essent save **€2M a year** on complex requests. At one global hospitality brand, it transformed knowledge access for more than **550 agents**.",
           "Copilot also won a 2024 BIG Innovation Award for AI Excellence and a 2024 AI Breakthrough Award. Looking back, the biggest thing I've learned is that designing for AI is as much about saying what it shouldn't do as what it can."
         ]}
-      ], featured:true, fx:50,fy:28, x:61,y:27,w:318,r:1,d:.3 },
+      ], featured:true, fx:30,fy:25, x:61,y:27,w:318,r:1,d:.3 },
     { ttl:"Digital Trust Foundry", tags:"Brand Web", img:"assets/dtf-cover.jpg", ar:"1.94", role:"Brand + Web · Digital Trust Foundry",
       meta:{ client:"Digital Trust Foundry", services:"Brand Identity · Web Design", timeline:"8 Weeks", built:"Squarespace" },
       summary:"A brand and website I built from scratch for a company making digital trust provable, so enterprise buyers actually get it.",
@@ -903,7 +958,7 @@
         {h:"A picture for an invisible idea", imgfull:"assets/dtf-imagery.jpg", p:"Digital trust is abstract, so I made the imagery do the concrete work: a whole world of actors, people, machines, vendors, wired into one network, each node carrying its own self-verifying identity. It turns “trust infrastructure” into something a buyer can hold in their head, and I ran it through the whole site so the idea stays consistent from the hero down to the fine print."},
         {h:"Lead with the problem, not the cryptography", imgfull:"assets/dtf2.jpg", p:["The site opens on the stakes in plain language, so a buyer with no cryptography background still gets it: most breaches start with impersonation at the moment of action. A step-by-step walkthrough shows exactly how a key compromise plays out, and how the system locks the attacker back out.","Only then does the page move to the fix, verifiable trust, so the risk lands first."], trade:"Walking through the risk before the solution makes the page longer, but enterprise buyers won’t trust a fix until they feel the problem. Worth every extra scroll."},
         {h:"Make the fix feel real", imgfull:"assets/dtf-site.jpg", p:"Abstract ideas don’t close deals, so I showed “every actor carries a self-verifying identity” as something you can touch: a believable $12.5M wire-transfer confirmation. You get to watch trust being proven at the exact moment it matters."}
-      ], proc:"combined", scroll:"assets/dtf-full.jpg", featured:true, fx:36,fy:56, x:87,y:18,w:118,r:-3,d:.5 },
+      ], proc:"combined", scroll:"assets/dtf-full.jpg", featured:true, fx:33,fy:57, x:87,y:18,w:118,r:-3,d:.5 },
     { ttl:"Clara", tags:"UX", img:"assets/clara-cover.jpg", ar:"2/1", role:"UX · iOS & web · Clara",
       meta:{ client:"Clara", services:"UX · iOS & web · UI kit", partner:"freelance, with Huzzah Studio" },
       summary:"Most dating apps want you to keep swiping. Clara asks you to stop and think. I designed both sides of this mindful-dating journal, a reflective tool for daters and a way in for matchmakers, as a freelance UX designer.",
@@ -940,7 +995,7 @@
           "**Clara for Daters is live on the App Store**, and reviewers are talking about exactly what we designed for: finally ditching the dating spreadsheet, and questions that push them to be honest with themselves.",
           "It's been featured in **LA Magazine** and on **The GDI Podcast**, and it's been so fun to watch it keep growing. I'm grateful to Jillian, Sarah and Kara for trusting me with something this personal."
         ]}
-      ], featured:true, fx:17,fy:64, x:14,y:47,w:116,r:-2,d:.9 },
+      ], featured:true, fx:52,fy:45, x:14,y:47,w:116,r:-2,d:.9 },
     { ttl:"Wild Notes", tags:"UX Brand Build", img:"assets/wn-cover.jpg", ar:"16/11", role:"Product · Brand · iOS & Android · Solo",
       meta:{ client:"Wild Notes — my own product", services:"Product · Brand · iOS & Android build", timeline:"2025" },
       summary:"Wild Notes is the product I'm building for myself: a calm home for everything you save, screenshots, links, photos, half-thoughts, that you'll actually come back to. Not another feed that wants your attention, but a garden you tend. I designed it, branded it and built it for iOS and Android.",
@@ -1003,7 +1058,7 @@
           "The site at getwildnotes.com carries the same garden world, painterly backgrounds, the plant stickers and the calm voice, and invites people to pick a world, a blossom garden or pine woods, and join the waitlist.",
           "Wild Notes runs on iOS and Android and is heading toward launch. It's the first thing I've designed, branded and shipped end to end, entirely on my own terms."
         ] }
-      ], featured:true, fx:50,fy:38, x:48,y:40,w:178,r:-2,d:.35 },
+      ], featured:true, fx:70,fy:58, x:48,y:40,w:178,r:-2,d:.35 },
     { ttl:"IDealWALLET", tags:"UX", img:"assets/kaprion-cover.jpg", ar:"16/11", role:"UX · Digital identity · KAPRION", flat:true,
       meta:{ client:"KAPRION Technologies", services:"UX · Digital identity", timeline:"2024 – 2026", partner:"remote" },
       summary:"I love digital identity projects, so designing KAPRION's IDealWALLET was a dream. It holds the City of Dresden's Social Pass, with rigorous zero-trust security made simple enough for any resident to trust from the first tap.",
@@ -1017,7 +1072,7 @@
         {h:"Every share, like a banking app", phones:{ bg:"#F9C001", slides:["assets/idw-share.gif"] }, p:"Each credential keeps its own history of who you shared it with and when, failed shares included. It works in German and English, with a big “Zurück zu Dresden.de” button back to where you started."},
         {h:"One wallet, every credential", img:"assets/idw-scene-teal.jpg", p:"Because every credential follows one pattern, the wallet scales from the Social Pass to concert tickets and university IDs without ever teaching a new interface."},
         {h:"The results", p:"**The Social Pass is now in pilot with the City of Dresden**, the first German city testing digital wallets for city services. Built bilingual in German and English from day one, and because every credential follows the same pattern, from a city pass to a concert ticket, it's a foundation KAPRION can build future public services on."}
-      ], featured:true, fx:80,fy:33, x:37,y:55,w:172,r:2,d:.2 },
+      ], featured:true, fx:85,fy:44, x:37,y:55,w:172,r:2,d:.2 },
     { ttl:"Demo Studio", tags:"UX Build", img:"assets/cds-cover.jpg", ar:"16/11", role:"UX · Front-end build · NICE CXone",
       meta:{ client:"NICE CXone", services:"UX · Front-end build", timeline:"Internal tool" },
       summary:"Sales needed Copilot demos at a moment's notice. I built a tool that turns one sentence into a complete, accurate demo in about 20 seconds, one anyone at NICE can edit and present.",
@@ -1049,7 +1104,7 @@
           "A demo that used to take hours now takes about **20 seconds**, and the sales team can build worry-free demos without waiting on a designer or developer. It's open to anyone at NICE, and the layout adapts to whatever screen it's on, from a conference-room display to a shared laptop on a call.",
           "One thing I didn't expect: marketing was in our first testing group, and they've been using it for screenshots in printed materials, on our website and in slide decks. It's still early, but it will likely replace the much more arduous HTML demo."
         ], img:"assets/cds-responsive.jpg"}
-      ], featured:true, fx:58,fy:68, x:72,y:54,w:300,r:-1,d:.7 },
+      ], featured:true, fx:43,fy:80, x:72,y:54,w:300,r:-1,d:.7 },
     { ttl:"HealthKERI", tags:"UX", img:"assets/healthkeri-cover.jpg", ar:"4/3", role:"UX · Digital identity · healthKERI",
       meta:{ client:"healthKERI", services:"UX · Product MVP", timeline:"2024", partner:"with CTO Phil Feairheller" },
       summary:"Healthcare data deserves better than phishable passwords. healthKERI uses the KERI protocol to make data exchanges verifiable, and I designed the MVP administrators could actually set up, without a cryptography degree.",
@@ -1060,7 +1115,7 @@
         {h:"Map authentication before screens", img:"assets/health2.jpg", p:"I used swimlane diagrams to map every authentication path, from single-user sign-off to multi-signature approval, so the interface matched how approvals actually move. A real-time dashboard then lets admins watch sensitive data arrive safely, backed by structured search."},
         {h:"Make the safe path the easy one", img:"assets/health3.jpg", p:"Setting up a secure pathway was the biggest pain point, so I leaned on iconography, helper text and step-by-step validation to make it feel guided, not guessed.", trade:"Designed in about two months, the MVP focused on four essentials, the dashboard, search, credential management and guided setup, and left the rest for later."},
         {h:"The results", quotes:[{q:"Janet has been a quick study on the challenges of UX for key management and signing. She's been invaluable in figuring out the complexities of UX for the delegated, distributed group multi-sig workflows, and is wonderful to work with.", src:"Sam Smith · HealthKERI + GLEIF"}], p:"**The MVP was built and used to raise the company's funding.** In July 2024 healthKERI launched its first proof of concept with Health Sciences South Carolina, and in fall 2025 it was selected for the **Techstars Boston** accelerator, securing healthcare data against today's threats and future ones like AI and quantum."}
-      ], proc:"ux", featured:true, fx:80,fy:67, x:94,y:44,w:146,r:3,d:1.1 },
+      ], proc:"ux", featured:true, fx:81,fy:78, x:94,y:44,w:146,r:3,d:1.1 },
     { ttl:"Alphabet Workers Union", tags:"UX Web", img:"assets/awu.jpg", ar:"3/4", role:"UX research · Design",
       meta:{ client:"Alphabet Workers Union", timeline:"Apr–Jul 2023", partner:"Auddities" },
       summary:"I led the member research that turned a hard-to-navigate union website into a launched site with a clear path to join.",
@@ -1405,6 +1460,23 @@
         + '<button type="submit" class="ct-btn">Send my request</button>'
         + '<p class="bk-note">Your request goes straight to Janet, no email app needed.</p>'
         + '</form>'
+        + '</div>',
+      coffee: '<div class="rd-body bk-wrap" style="max-width:600px">'
+        + '<svg class="ct-ico" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#141414" stroke-width="2.5" stroke-linejoin="miter" stroke-linecap="square"><path d="M11 17 H31 V28 a7 7 0 0 1 -7 7 H18 a7 7 0 0 1 -7 -7 Z"/><path d="M31 20 h4 a5 5 0 0 1 0 10 h-3"/><path d="M8 39 H34" stroke-width="3"/><path d="M18 7 q4 3 0 7 M26 7 q4 3 0 7" stroke-width="2" stroke-linecap="round"/></svg>'
+        + '<h2 class="ct-h">Meet for Coffee</h2>'
+        + '<p class="rd-sum" style="margin:.7rem 0 1.2rem">I’m in San Francisco. If you’re around, let’s grab a coffee. Tell me the days that suit you and what you’d like to talk about, and I’ll come back to you.</p>'
+        + '<form id="coffeeForm" class="bk-form">'
+        + '<fieldset><legend>Preferred day(s)</legend>'
+        + '<div class="bk-dates-row"><input type="date" class="bk-date-input" aria-label="Preferred date"><button type="button" class="bk-add">+ Add date</button></div>'
+        + '<div class="bk-days"></div>'
+        + '<p class="bk-hint">Add a few days that work, or leave blank if you’re flexible.</p>'
+        + '</fieldset>'
+        + '<div class="bk-field"><label>What would you like to talk about?</label><textarea name="topic" rows="3"></textarea></div>'
+        + '<div class="bk-field"><label>Your name</label><input type="text" name="name" required></div>'
+        + '<div class="bk-field"><label>Your email</label><input type="email" name="email" required></div>'
+        + '<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">'
+        + '<button type="submit" class="ct-btn">Send my request</button>'
+        + '</form>'
         + '</div>'
     };
 
@@ -1657,6 +1729,7 @@
     function showReader(){
       var it = rdList[rdIdx];
       rdTitle.textContent = it.ttl;
+      if (it.ttl) setProjHash(it.ttl);
       rdCount.textContent = (rdIdx+1) + ' / ' + rdList.length;
       rdScroll.innerHTML = it.quote ? quoteHTML(it) : docHTML(it);
       rdScroll.scrollTop = 0;
@@ -1670,7 +1743,7 @@
     }
     function openInfo(kind){
       reader.classList.add('info');
-      rdTitle.textContent = kind === 'about' ? 'About Janet' : 'Get in touch';
+      rdTitle.textContent = kind === 'about' ? 'About Janet' : (kind === 'coffee' ? 'Meet for coffee' : 'Get in touch');
       rdScroll.innerHTML = INFO[kind] || '';
       rdScroll.scrollTop = 0;
       reader.hidden = false;
@@ -1678,7 +1751,7 @@
       startRollers(rdScroll);
     }
     function stepReader(n){ rdIdx = (rdIdx + n + rdList.length) % rdList.length; showReader(); }
-    function closeReader(){ reader.classList.add('closing'); setTimeout(function(){ reader.hidden = true; reader.classList.remove('closing'); rdScroll.innerHTML = ''; }, 230); }
+    function closeReader(){ clearProjHash(); reader.classList.add('closing'); setTimeout(function(){ reader.hidden = true; reader.classList.remove('closing'); rdScroll.innerHTML = ''; }, 230); }
 
     function activeList(){
       return [].slice.call(plane.querySelectorAll('.win')).filter(function(w){ return !w.classList.contains('dim'); }).map(function(w){ return current[+w.dataset.i]; });
@@ -1693,6 +1766,74 @@
     [].forEach.call(document.querySelectorAll('.dicon'), function(b){
       b.addEventListener('click', function(){ openInfo(b.dataset.info); });
     });
+
+    /* top menu bar: classic pull-down menus */
+    var MB_MENUS = {
+      about: [ {t:'About Janet', a:function(){ openInfo('about'); }}, {t:'Get in touch', a:function(){ openInfo('contact'); }}, {t:'Meet for coffee', a:function(){ openInfo('coffee'); }} ],
+      work:  [ {t:'Featured', a:function(){ apply('featured'); }}, {t:'All work', a:function(){ apply('all'); }}, {sep:1}, {t:'Brand', a:function(){ apply('Brand'); }}, {t:'Web', a:function(){ apply('Web'); }}, {t:'UX', a:function(){ apply('UX'); }}, {t:'Build', a:function(){ apply('Build'); }}, {sep:1}, {t:'List view', a:function(){ apply('list'); }} ],
+      play:  [ {t:'Play', a:function(){ apply('play'); }}, {t:'Kind words', a:function(){ apply('words'); }} ]
+    };
+    var mbDrop = document.createElement('div'); mbDrop.className = 'mbdrop'; mbDrop.setAttribute('role','menu'); mbDrop.hidden = true; document.body.appendChild(mbDrop);
+    var mbOpenKey = null;
+    var mbTitles = [].slice.call(document.querySelectorAll('.menubar .m-opt[data-menu]'));
+    function mbClose(){ mbDrop.hidden = true; mbOpenKey = null; mbTitles.forEach(function(s){ s.classList.remove('mb-active'); }); }
+    function mbOpen(span){
+      var items = MB_MENUS[span.dataset.menu] || [];
+      mbDrop.innerHTML = items.map(function(it){ return it.sep ? '<div class="mbd-sep"></div>' : '<button type="button" class="mbd-item">'+it.t+'</button>'; }).join('');
+      var btns = mbDrop.querySelectorAll('.mbd-item'), bi = 0;
+      items.forEach(function(it){ if (it.sep) return; var b = btns[bi++]; b.addEventListener('click', function(){ mbClose(); if (it.a) it.a(); }); });
+      var r = span.getBoundingClientRect();
+      mbDrop.style.left = Math.round(r.left) + 'px'; mbDrop.style.top = Math.round(r.bottom + 2) + 'px';
+      mbDrop.hidden = false; mbOpenKey = span.dataset.menu;
+      mbTitles.forEach(function(s){ s.classList.toggle('mb-active', s === span); });
+    }
+    mbTitles.forEach(function(s){
+      s.addEventListener('click', function(e){ e.stopPropagation(); if (mbOpenKey === s.dataset.menu) mbClose(); else mbOpen(s); });
+      s.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (mbOpenKey === s.dataset.menu) mbClose(); else mbOpen(s); } });
+      s.addEventListener('mouseenter', function(){ if (mbOpenKey && mbOpenKey !== s.dataset.menu) mbOpen(s); });
+    });
+    document.addEventListener('click', function(e){ if (!mbDrop.hidden && !e.target.closest('.mbdrop') && !e.target.closest('.menubar .m-opt[data-menu]')) mbClose(); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !mbDrop.hidden) mbClose(); });
+
+    /* Calendly, Wild Notes and AIGA Portland links open in a separate window */
+    document.addEventListener('click', function(e){
+      var a = e.target.closest && e.target.closest('a[href*="calendly.com"], a[href*="getwildnotes.com"], a[href*="aigapdx.org"]');
+      if (!a) return;
+      var cal = /calendly\.com/.test(a.href);
+      var feat = cal ? 'popup,width=500,height=820,left=140,top=80' : 'popup,width=1120,height=840,left=90,top=60';
+      var nm = (a.hostname || 'ext').replace(/[^a-z0-9]/gi, '') || 'ext';
+      var w = window.open(a.href, nm, feat);
+      if (w) { try { w.opener = null; } catch(_){} e.preventDefault(); }
+    });
+
+    /* editorial window is draggable by its title bar (desktop only) */
+    (function(){
+      var cw = document.querySelector('.colwin'), handle = cw && cw.querySelector('.cw-tb'), shell = document.querySelector('.shell');
+      if (!cw || !handle || !shell) return;
+      var sx, sy, startL, startT, w0, dragging = false;
+      function move(e){
+        if (!dragging) return;
+        var nl = startL + (e.clientX - sx), nt = startT + (e.clientY - sy);
+        nl = Math.max(140 - w0, Math.min(window.innerWidth - 140, nl));
+        nt = Math.max(26, Math.min(window.innerHeight - 44, nt));
+        cw.style.left = nl + 'px'; cw.style.top = nt + 'px';
+      }
+      function up(){
+        dragging = false; cw.classList.remove('dragging');
+        handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up);
+      }
+      handle.addEventListener('pointerdown', function(e){
+        if (!window.matchMedia('(min-width:961px)').matches) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        var r = cw.getBoundingClientRect(), sr = shell.getBoundingClientRect();
+        startL = r.left - sr.left; startT = r.top - sr.top; w0 = r.width;
+        sx = e.clientX; sy = e.clientY; dragging = true;
+        cw.style.left = startL + 'px'; cw.style.top = startT + 'px'; cw.classList.add('dragging');
+        try { handle.setPointerCapture(e.pointerId); } catch(_){}
+        handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+        e.preventDefault();
+      });
+    })();
 
     // Book a Collaboration Day: open the popup, manage the date list, and send the request automatically
     var BOOK_ENDPOINT = 'https://api.web3forms.com/submit';
@@ -1722,6 +1863,16 @@
             wrap.insertBefore(bk, wrap.firstChild);
           }
         }
+        return;
+      }
+      var openc = e.target.closest('[data-open-coffee]');
+      if (openc){
+        e.preventDefault();
+        if (window.matchMedia && window.matchMedia('(max-width: 960px)').matches){
+          var shc = document.querySelector('.shell'); if (shc) shc.classList.add('deskup'); document.body.classList.add('deskup');
+        }
+        openInfo('coffee');
+        var cdi = document.querySelector('.bk-date-input'); if (cdi) cdi.min = new Date().toISOString().slice(0, 10);
         return;
       }
       var backc = e.target.closest('[data-back-contact]');
@@ -1771,6 +1922,34 @@
         .then(function(res){
           if (res && res.success){
             f.innerHTML = '<div class="bk-result"><strong>Thanks, your request is on its way.</strong><br>I’ll confirm by email shortly.</div>';
+          } else { bkFail(f, btn); }
+        })
+        .catch(function(){ bkFail(f, btn); });
+    });
+    document.addEventListener('submit', function(e){
+      var f = e.target.closest('#coffeeForm'); if (!f) return;
+      e.preventDefault();
+      var val = function(sel){ var el = f.querySelector(sel); return el ? el.value.trim() : ''; };
+      var days = [].map.call(f.querySelectorAll('.bk-days .bk-day'), function(x){ return x.getAttribute('data-label') || x.getAttribute('data-date'); });
+      var name = val('[name="name"]'), email = val('[name="email"]'), topic = val('[name="topic"]');
+      var btn = f.querySelector('.ct-btn');
+      var payload = {
+        access_key: BOOK_KEY,
+        subject: 'Meet for Coffee request' + (name ? ' from ' + name : ''),
+        from_name: name || 'Portfolio coffee',
+        replyto: email,
+        botcheck: !!((f.querySelector('[name="botcheck"]') || {}).checked),
+        'Preferred days': days.length ? days.join(', ') : 'Flexible',
+        'What to talk about': topic || '(none)',
+        Name: name,
+        Email: email
+      };
+      if (btn){ btn.disabled = true; btn.textContent = 'Sending…'; }
+      fetch(BOOK_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          if (res && res.success){
+            f.innerHTML = '<div class="bk-result"><strong>Thanks, your request is on its way.</strong><br>I’ll be in touch about coffee soon.</div>';
           } else { bkFail(f, btn); }
         })
         .catch(function(){ bkFail(f, btn); });
@@ -1826,13 +2005,47 @@
       var btn = document.getElementById('navBtn');
       var menu = document.getElementById('navMenu');
       if (!btn || !menu) return;
+      var shell = document.querySelector('.shell');
+      var brand = document.querySelector('.brand-m');
+      var deskClose = document.getElementById('deskClose');
       function setOpen(o){ btn.setAttribute('aria-expanded', o ? 'true' : 'false'); menu.hidden = !o; }
+      function setDeskUp(o){ if (shell) shell.classList.toggle('deskup', o); document.body.classList.toggle('deskup', o); }
       btn.addEventListener('click', function(e){ e.stopPropagation(); setOpen(menu.hidden); });
-      menu.addEventListener('click', function(e){ if (e.target.closest('a')) setOpen(false); });
+      menu.addEventListener('click', function(e){
+        var a = e.target.closest('a'); if (!a) return;
+        if (a.hasAttribute('data-deskup')) { e.preventDefault(); setDeskUp(true); }
+        setOpen(false);
+      });
+      if (brand) brand.addEventListener('click', function(e){ e.preventDefault(); setDeskUp(false); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      if (deskClose) deskClose.addEventListener('click', function(){ setDeskUp(false); });
       document.addEventListener('click', function(e){ if (!menu.hidden && !e.target.closest('.pagenav')) setOpen(false); });
-      document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !menu.hidden) { setOpen(false); btn.focus(); } });
+      document.addEventListener('keydown', function(e){
+        if (e.key !== 'Escape') return;
+        if (!menu.hidden) { setOpen(false); btn.focus(); }
+        else if (document.body.classList.contains('deskup')) { var rd = document.getElementById('reader'); if (!rd || rd.hidden) setDeskUp(false); }
+      });
     })();
 
+    function slugify(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+    function setProjHash(ttl){ var s = slugify(ttl); try { history.replaceState(null, '', '#' + s); } catch(_){ location.hash = s; } }
+    function clearProjHash(){ if (!location.hash) return; try { history.replaceState(null, '', location.pathname + location.search); } catch(_){ location.hash = ''; } }
+
     apply(window.matchMedia('(max-width: 760px)').matches ? 'list' : 'featured');
+
+    /* deep link: open a project reader straight from the URL hash (shareable per-project links) */
+    (function(){
+      var h = (location.hash || '').replace(/^#\/?/, '');
+      if (!h) return;
+      function openFrom(list){
+        for (var i = 0; i < list.length; i++){
+          if (list[i] && list[i].ttl && slugify(list[i].ttl) === h){
+            if (window.matchMedia('(max-width:960px)').matches){ document.querySelector('.shell').classList.add('deskup'); document.body.classList.add('deskup'); }
+            openReader(list, i); return true;
+          }
+        }
+        return false;
+      }
+      openFrom(WORK) || openFrom(PLAY);
+    })();
   })();
 </script>
